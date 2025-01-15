@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Usuarios";
+}
+@using Models;
+@model List<Models.Usuario>;
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de USUARIOS</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+</head>
+
+<body>
+    <main>
+        <style>
+            .icono {
+                width: 24px;
+                height: 24px;
+
+            }
+        </style>
+        <section class="boton-agregar text-center">
+            <h2 class="text-center">Lista de usuarios</h2>
+            <button type="button" class="btn btn-outline-success"
+                onclick="location.href='@Url.Action("Agregar", "Usuarios")'">+ Agregar usuario</button>
+        </section>
+        <p></p>
+
+        <section class="tabla">
+            <table class="table table-bordered text-center table-hover shadow-sm p-3 mb-5 bg-body-tertiary rounded">
+                <thead>
+                    <tr>
+                        <th scope="col">Editar</th>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Constraseña</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Eliminar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (Usuario usuario in Model)
+                    {
+                        <tr>
+                            <td>
+                                <button type="button" class="btn btn-primary"
+                                    onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = usuario.Id})'"><img
+                                        src="http://localhost:5062/img/modificar1.png" class="img-fluid icono"
+                                        alt="Editar"></button>
+
+                            </td>
+                            <td>@usuario.Id</td>
+                            <td>@usuario.NombreDeUsuario</td>
+                            <td>@usuario.Password</td>
+                            <td>@usuario.Rol</td>
+                            <td>
+                                <button type="button" class="btn btn-danger"
+                                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este producto?')) location.href='@Url.Action("Eliminar", "Usuarios", new {id = usuario.Id})'">
+                                    <img src="http://localhost:5062/img/borrar2.png" class="img-fluid icono" alt="Eliminar">
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+
+</html>

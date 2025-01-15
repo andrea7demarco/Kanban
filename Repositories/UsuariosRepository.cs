@@ -1,0 +1,70 @@
+using Models;
+using Microsoft.Data.Sqlite;
+
+/*Repositorio de Usuarios:
+Crear un repositorio llamado UsuarioRepository para gestionar todas las
+operaciones relacionadas con usuarios. Este repositorio debe incluir métodos para:
+● Crear un nuevo usuario. (recibe un objeto Usuario)
+● Modificar un usuario existente. (recibe un Id y un objeto Usuario)
+● Listar todos los usuarios registrados. (devuelve un List de Usuarios)
+● Obtener detalles de un usuario por su ID. (recibe un Id y devuelve un Usuario)
+● Eliminar un usuario por ID (solo si el usuario no esta relacionado a ninguna tarea y/o
+tablero)
+● Cambio de Password
+*/
+
+public class UsuariosRepository : IUsuariosRepository
+{
+    private readonly string _cadenaDeConexion;
+
+    public UsuariosRepository(string cadenaDeConexion)
+    {
+        _cadenaDeConexion = cadenaDeConexion;
+    }
+    public bool CrearUsuario(Usuario usuario)
+    {
+        string query = "INSERT INTO Usuario(nombre_de_usuario, password, rolusuario)" +
+        "VALUES (@nombre_de_usuario, @password, @rolusuario)";
+
+        int cantidad_filas = 0;
+
+        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        {
+            conexion.Open();
+            SqliteCommand command = new SqliteCommand(query, conexion);
+            command.Parameters.Add(new SqliteParameter("@nombre_de_usuario", usuario.NombreDeUsuario));
+            command.Parameters.Add(new SqliteParameter("@password", usuario.Password));
+            command.Parameters.Add(new SqliteParameter("@rolusuario", usuario.Rol));
+            cantidad_filas = command.ExecuteNonQuery();
+            conexion.Close();
+        }
+        return cantidad_filas > 0;
+    }
+
+    public List<Usuario> GetUsuarios()
+    {
+        List<Usuario> lista_usuarios = new List<Usuario>();
+
+
+        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        {
+            string query = "SELECT * FROM Usuario";
+            
+            SqliteCommand command = new SqliteCommand(query, conexion);
+            conexion.Open();
+            SqliteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                Usuario usuario = new Usuario();
+                usuario.Id = Convert.ToInt32(reader["id"]);
+                usuario.NombreDeUsuario = reader["nombre_de_usuario"].ToString();
+                usuario.Password = reader["password"].ToString();
+                usuario.Rol = (RolUsuario)Convert.ToInt32(reader["rolusuario"]);
+                lista_usuarios.Add(usuario);
+            }
+            conexion.Close();
+        }
+        return lista_usuarios;
+    }
+    
+}
