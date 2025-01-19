@@ -1,51 +1,77 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
 using System.Diagnostics;
+using System.Net.Cache;
+using Microsoft.Extensions.Logging;
+using proyecto.Models;
 
 namespace mvc.Controllers
 {
-    [ApiController]
-    [Route("Usuarios")]
-    public class UsuariosController : Controller
+  [ApiController]
+  [Route("Usuarios")]
+  public class UsuariosController : Controller
+  {
+    // Referencia al repositorio
+    private readonly UsuariosRepository _usuariosRepository;
+    private readonly ILogger<UsuariosController> _logger;
+
+    public UsuariosController(ILogger<UsuariosController> logger)
     {
-        // Referencia al repositorio
-        private readonly UsuariosRepository _usuariosRepository;
-        private readonly ILogger<UsuariosController> _logger;
+      _logger = logger;
+      _usuariosRepository = new UsuariosRepository(@"Data Source = DB/Kanban.db;Cache=Shared");
+    }
 
-        public UsuariosController(ILogger<UsuariosController> logger)
-        {
-            _logger = logger;
-            _usuariosRepository = new UsuariosRepository(@"Data Source = DB/Kanban.db;Cache=Shared");
-        }
+    [HttpGet]
+    [Route("")]
+    public IActionResult Index()
+    {
+      var usuarios = _usuariosRepository.GetUsuarios();
+      return View(usuarios);
+    }
 
-        [HttpGet]
-        [Route("")]
-        public IActionResult Index()
-        {
-            var usuarios = _usuariosRepository.GetUsuarios();
-            return View(usuarios);
-        }
+    [HttpGet]
+    [Route("Agregar")]
+    public IActionResult Agregar()
+    {
+      return View();
+    }
 
-        [HttpGet]
-        [Route("Agregar")]
-        public IActionResult Agregar()
-        {
-            return View();
-        }
+    [HttpGet]
+    [Route("Privacy")]
+    public IActionResult Privacy()
+    {
+      return View();
+    }
 
-        [HttpGet]
-        [Route("Privacy")]
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
 
-        [HttpPost]
-        [Route("GuardarUsuario")]
-        public IActionResult GuardarUsuario([FromForm] Usuario usuario)
+    [HttpPost]
+    [Route("GuardarUsuario")]
+    public IActionResult GuardarUsuario([FromForm] Usuario usuario)
+    {
+      _usuariosRepository.CrearUsuario(usuario);
+      return RedirectToAction("Index");
+    }
+
+
+    [Route("Eliminar/{id}")]
+    public IActionResult Eliminar(int id)
+    {
+        Console.WriteLine($"ID recibido: {id}"); // Asegúrate de que este log aparece
+        try
         {
-            _usuariosRepository.CrearUsuario(usuario);
+            _usuariosRepository.Delete(id);
             return RedirectToAction("Index");
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+            return StatusCode(500, "No se pudo eliminar el usuario");
+        }
     }
+}
 }

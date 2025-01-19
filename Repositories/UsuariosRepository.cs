@@ -49,7 +49,7 @@ public class UsuariosRepository : IUsuariosRepository
         using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
         {
             string query = "SELECT * FROM Usuario";
-            
+
             SqliteCommand command = new SqliteCommand(query, conexion);
             conexion.Open();
             SqliteDataReader reader = command.ExecuteReader();
@@ -66,5 +66,24 @@ public class UsuariosRepository : IUsuariosRepository
         }
         return lista_usuarios;
     }
-    
+
+    //borrar usuario por id ( no cumple la condicion de q no tenga tareas)
+public void Delete(int id_buscado)
+{
+    using (var connection = new SqliteConnection(_cadenaDeConexion))
+    {
+        connection.Open();
+        string query = "DELETE FROM Usuario WHERE id = @id_buscado";
+        using (var command = new SqliteCommand(query, connection))
+        {
+            command.Parameters.AddWithValue("@id_buscado", id_buscado);
+            var rowsAffected = command.ExecuteNonQuery();
+            Console.WriteLine($"Filas afectadas: {rowsAffected}");
+        }
+        connection.Close();
+    }
+}
+
+
+
 }
