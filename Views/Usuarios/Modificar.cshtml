@@ -1,0 +1,53 @@
+@using Models;
+@model Models.Usuario;
+
+@{
+    ViewData["Title"] = "Modificar";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modificar Usuarios</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+</head>
+
+<body>
+    <main>
+        <h2 class="text-center">Modificar usuario</h2>
+        <section>
+            <form asp-controller="Usuarios" asp-action="ModificarUsuario" method="post">
+                <div class="=mb-3">
+                    <input asp-for="Id" type="hidden">
+                </div>
+                <div class="mb-3">
+                    <label for="Nombre" class="form-label">Nombre</label>
+                    <input asp-for="NombreDeUsuario" type="text" class="form-control" id="Nombre" required />
+                </div>
+                <div class="mb-3">
+                    <label for="Password" class="form-label">Contraseña</label>
+                    <input asp-for="Password" type="Password" class="form-control" id="Password" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="Rol" value="Operador" id="RolOperador" />
+                        <label class="form-check-label" for="RolOperador">Operador</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="Rol" value="Administrador"
+                            id="RolAdministrador" />
+                        <label class="form-check-label" for="RolAdministrador">Administrador</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Aplicar</button>
+            </form>
+
+        </section>
+    </main>
+</body>
+
+</html>

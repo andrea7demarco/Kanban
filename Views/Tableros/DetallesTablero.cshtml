@@ -1,0 +1,105 @@
+@model ViewModels.TableroViewModel;
+
+
+@{
+    ViewData["Title"] = "DetallesTablero";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles del Tablero</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+    <style>
+        .tablero-header {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .tablero-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .tablero-header p {
+            margin: 0;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .tablero-header .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center tablero-header">
+            <div>
+                <h1>@Model.Tablero.Nombre</h1>
+                <p><strong>ID:</strong> @Model.Tablero.Id | <strong> ID Propietario: @Model.Tablero.IdUsuarioPropietario</strong></p>
+                <p>Descripcion: @Model.Tablero.Descripcion</p>
+
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary"
+                    onclick="location.href='@Url.Action("Modificar", "Tableros", new { id = Model.Tablero.Id })'">Editar</button>
+                <button class="btn btn-danger"
+                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este tablero?')) location.href='@Url.Action("Eliminar", "Tableros", new { id = Model.Tablero.Id })'">Eliminar</button>
+                <button class="btn btn-secondary"
+                    onclick="location.href='@Url.Action("Index", "Tableros")'">Volver</button>
+            </div>
+        </div>
+
+
+        <div id="tablero-tareas">
+            <h2>Tareas</h2>
+
+@if (Model.Tareas.Count == 0)
+{
+    <p>No hay tareas asignadas a este tablero.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Descripcion</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tarea in Model.Tareas)
+            {
+                <tr>
+                    <td>@tarea.Id</td>
+                    <td>@tarea.Nombre</td>
+                    <td>@tarea.Estado</td>
+                    <td>@tarea.Descripcion</td>
+                    <td>
+                        <a href="@Url.Action("Editar", "Tareas", new { id = tarea.Id })" class="btn btn-sm btn-warning">Editar</a>
+                        <a href="@Url.Action("Eliminar", "Tareas", new { id = tarea.Id })" class="btn btn-sm btn-danger">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+        </div>
+    </main>
+</body>
+
+</html>

@@ -43,10 +43,23 @@ namespace mvc.Controllers
       return View();
     }
 
+    [HttpGet]
+    [Route("Modificar/{id}")]
+    public IActionResult Modificar(int id)
+    {
+      var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
+      if (usuario == null)
+      {
+        return NotFound("Usuario no encontrado");
+      }
+      return View(usuario);
+    }
+
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+      return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
     [HttpPost]
@@ -61,17 +74,52 @@ namespace mvc.Controllers
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
-        Console.WriteLine($"ID recibido: {id}"); // Asegúrate de que este log aparece
-        try
-        {
-            _usuariosRepository.Delete(id);
-            return RedirectToAction("Index");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-            return StatusCode(500, "No se pudo eliminar el usuario");
-        }
+      Console.WriteLine($"ID recibido: {id}"); // Asegúrate de que este log aparece
+      try
+      {
+        _usuariosRepository.Delete(id);
+        return RedirectToAction("Index");
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"Error: {ex.Message}");
+        return StatusCode(500, "No se pudo eliminar el usuario");
+      }
     }
-}
+
+
+
+
+    [HttpPost]
+    public IActionResult ModificarUsuario([FromForm] Usuario usuario)
+    {
+      try
+      {
+        // Valida el modelo recibido
+        if (!ModelState.IsValid)
+          return BadRequest("Datos inválidos.");
+
+        // Busca el usuario en la base de datos
+        Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
+        if (entidad == null)
+          return NotFound("Usuario no encontrado.");
+
+        // Actualiza las propiedades del usuario
+        entidad.NombreDeUsuario = usuario.NombreDeUsuario;
+        entidad.Password = usuario.Password;
+        entidad.Rol = usuario.Rol;
+
+        // Aplica la modificación
+        _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
+
+        // Redirige a la lista de usuarios
+        return RedirectToAction("Index");
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, $"Error interno: {ex.Message}");
+      }
+    }
+
+  }
 }

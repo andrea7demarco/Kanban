@@ -68,21 +68,65 @@ public class UsuariosRepository : IUsuariosRepository
     }
 
     //borrar usuario por id ( no cumple la condicion de q no tenga tareas)
-public void Delete(int id_buscado)
-{
-    using (var connection = new SqliteConnection(_cadenaDeConexion))
+    public void Delete(int id_buscado)
     {
-        connection.Open();
-        string query = "DELETE FROM Usuario WHERE id = @id_buscado";
-        using (var command = new SqliteCommand(query, connection))
+        using (var connection = new SqliteConnection(_cadenaDeConexion))
         {
-            command.Parameters.AddWithValue("@id_buscado", id_buscado);
-            var rowsAffected = command.ExecuteNonQuery();
-            Console.WriteLine($"Filas afectadas: {rowsAffected}");
+            connection.Open();
+            string query = "DELETE FROM Usuario WHERE id = @id_buscado";
+            using (var command = new SqliteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@id_buscado", id_buscado);
+                var rowsAffected = command.ExecuteNonQuery();
+                Console.WriteLine($"Filas afectadas: {rowsAffected}");
+            }
+            connection.Close();
         }
-        connection.Close();
     }
-}
+
+    public Usuario BuscaUsuarioPorID(int id)
+    {
+        Usuario usuario = null;
+        using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
+        {
+            string query = "SELECT * FROM Usuario WHERE id = @id";
+            connection.Open();
+            var command = new SqliteCommand(query, connection);
+            command.Parameters.AddWithValue("@id", id);
+
+            using (SqliteDataReader reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    usuario = new Usuario
+                    {
+                        Id = Convert.ToInt32(reader["id"]),
+                        NombreDeUsuario = reader["nombre_de_usuario"].ToString(),
+                        Password = reader["password"].ToString(),
+                        Rol = (RolUsuario)Convert.ToInt32(reader["rolusuario"])
+                    };
+                }
+
+            }
+        }
+        return usuario ?? throw new Exception("Producto no encontrado");
+    }
+
+    public void ModificarUsuario(int id, Usuario usuario)
+    {
+        using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
+        {
+            var query = @"UPDATE Usuario SET nombre_de_usuario = @nombre_de_usuario, password = @password, rolusuario = @rolusuario WHERE id = @id";
+            connection.Open();
+            var command = new SqliteCommand(query, connection);
+            command.Parameters.Add(new SqliteParameter("@id", usuario.Id));
+            command.Parameters.Add(new SqliteParameter("@nombre_de_usuario", usuario.NombreDeUsuario));
+            command.Parameters.Add(new SqliteParameter("@password", usuario.Password));
+            command.Parameters.Add(new SqliteParameter("@rolusuario", usuario.Rol));
+            command.ExecuteNonQuery();
+            connection.Close();
+        }
+    }
 
 
 

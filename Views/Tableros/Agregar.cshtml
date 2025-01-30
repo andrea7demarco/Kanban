@@ -1,0 +1,45 @@
+@using Models;
+@model Models.Tablero
+
+@{
+    ViewData["Title"] = "Agregar";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar usuario</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+</head>
+
+<body>
+    <main>
+        <h2 class="text-center">Agregar Tablero</h2>
+        <section class="shadow p-3 mb-5 bg-body-tertiary rounded">
+            <form asp-controller="tableros" asp-action="GuardarTablero" method="post" class="w-50 mx-auto">
+                <div class="mb-3">
+                    <label for="IdUsuarioPropietario" class="form-label" >ID Propietario</label>
+                    <input asp-for="IdUsuarioPropietario" type="number" class="form-control" id="IdUsuarioPropietario" required>
+                </div>
+                <div class="mb-3">
+                    <label for="Nombre" class="form-label">Nombre</label>
+                    <input asp-for="Nombre" type="text" class="form-control" id="Nombre" required>
+                </div>
+                <div class="mb-3">
+                    <label for="Descripcion" class="form-label">Descripción</label>
+                    <input asp-for="Descripcion" type="text" class="form-control" id="Nombre" required>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary">Crear tablero</button>
+                </div>
+
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>
