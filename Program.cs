@@ -1,6 +1,13 @@
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+string CadenaDeConexion = builder.Configuration.GetConnectionString("SqliteConexion")!.ToString();
+
+builder.Services.AddSingleton<string>(CadenaDeConexion);
+
+builder.Services.AddScoped<ITablerosRepository, TablerosRepository>();
+builder.Services.AddScoped<ITareasRepository, TareasRepository>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

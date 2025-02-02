@@ -6,5 +6,4 @@ public interface IUsuariosRepository
     public void Delete(int id_buscado);
     public Usuario BuscaUsuarioPorID(int id);
     public void ModificarUsuario(int id, Usuario usuario);
-
 }

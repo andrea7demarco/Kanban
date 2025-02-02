@@ -11,13 +11,15 @@ namespace mvc.Controllers
   [Route("Tableros")]
   public class TablerosController : Controller
   {
-    private readonly TablerosRepository _tablerosRepository;
+    private readonly ITablerosRepository _tablerosRepository;
+    private readonly ITareasRepository _tareasRepository;
     private readonly ILogger<TablerosController> _logger;
 
-    public TablerosController(ILogger<TablerosController> logger)
+    public TablerosController(ILogger<TablerosController> logger, ITablerosRepository tablerosRepository, ITareasRepository tareasRepository)
     {
       _logger = logger;
-      _tablerosRepository = new TablerosRepository(@"Data Source = DB/Kanban.db;Cache=Shared");
+      _tablerosRepository = tablerosRepository;
+      _tareasRepository = tareasRepository;
     }
 
     [HttpGet]
@@ -53,7 +55,7 @@ public IActionResult DetallesTablero(int id)
     {
         return RedirectToAction("Index");
     }
-    var tareas = _tablerosRepository.GetTareas(id);
+    var tareas = _tareasRepository.GetTareas(id);
     var viewModel = new ViewModels.TableroViewModel
     {
         Tablero = tablero,
@@ -132,7 +134,7 @@ public IActionResult ListarPorUsuario (int id)
       return View(usuario);
     }
 
-[HttpPost]
+    [HttpPost]
     public IActionResult ModificarTablero([FromForm] Tablero tablero)
     {
       try

@@ -6,5 +6,4 @@ public enum EstadoTarea
     Doing = 3,
     Review = 4,
     Done = 5
-
 }

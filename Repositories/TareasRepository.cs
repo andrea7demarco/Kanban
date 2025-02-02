@@ -9,18 +9,57 @@ public class TareasRepository : ITareasRepository
     {
         _cadenaDeConexion = cadenaDeConexion;
     }
+
     //● Listar todas las tareas de un tablero específico. (recibe un idTablero, devuelve un list
     //de tareas)
+    public Tarea CrearTarea(int idTablero)
+    {
+        string query = "INSERT INTO Tarea (idTablero, nombre, estado, descripcion, color, id_usuario_asignado) " +
+                       "VALUES (@idTablero, @nombre, @estado, @descripcion, @color, @idUsuarioAsignado); ";
+
+        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        {
+            conexion.Open();
+            using (SqliteCommand command = new SqliteCommand(query, conexion))
+            {
+                string nombreDefault = "Nueva Tarea";
+                string descripcionDefault = "Descripción pendiente...";
+                EstadoTarea estadoDefault = EstadoTarea.ToDo;
+                string colorDefault = "#fff9c4"; // Amarillo post-it
+                int idUsuarioAsignado = 1;
+
+                command.Parameters.AddWithValue("@idTablero", idTablero);
+                command.Parameters.AddWithValue("@nombre", nombreDefault);
+                command.Parameters.AddWithValue("@estado", estadoDefault);
+                command.Parameters.AddWithValue("@descripcion", descripcionDefault);
+                command.Parameters.AddWithValue("@color", colorDefault);
+                command.Parameters.AddWithValue("@idUsuarioAsignado", idUsuarioAsignado);
+
+                int nuevoId = Convert.ToInt32(command.ExecuteScalar());
+
+                return new Tarea
+                {
+                    Id = nuevoId,
+                    IdTablero = idTablero,
+                    Nombre = nombreDefault,
+                    Estado = estadoDefault,
+                    Descripcion = descripcionDefault,
+                    Color = colorDefault,
+                    IdUsuarioAsignado = idUsuarioAsignado
+                };
+            }
+        }
+    }
+
     public List<Tarea> GetTareas(int idTablero)
     {
         List<Tarea> lista_tareas = new List<Tarea>();
 
-
         using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
         {
-            string query = "SELECT * FROM Tarea WHERE @idTablero = id_talero";
-
+            string query = "SELECT * FROM Tarea WHERE id_tablero = @idTablero";
             SqliteCommand command = new SqliteCommand(query, conexion);
+            command.Parameters.AddWithValue("@idTablero", idTablero);
             conexion.Open();
             SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
@@ -35,39 +74,11 @@ public class TareasRepository : ITareasRepository
                 tarea.Color = reader["color"].ToString();
                 lista_tareas.Add(tarea);
             }
+
             conexion.Close();
         }
+
         return lista_tareas;
-    }
-
-    public Tablero? GetTableroPorUsuario(int idUsuario)
-    {
-        Tablero? tablero = null;
-
-        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
-        {
-            string query = "SELECT * FROM Tablero WHERE id_usuario_propietario = @IdUsuario";
-
-            SqliteCommand command = new SqliteCommand(query, conexion);
-            command.Parameters.AddWithValue("@IdUsuario", idUsuario);
-            conexion.Open();
-
-            SqliteDataReader reader = command.ExecuteReader();
-            if (reader.Read())
-            {
-                tablero = new Tablero
-                {
-                    Id = Convert.ToInt32(reader["id"]),
-                    IdUsuarioPropietario = Convert.ToInt32(reader["id_usuario_propietario"]),
-                    Nombre = reader["nombre"].ToString(),
-                    Descripcion = reader["descripcion"].ToString()
-                };
-            }
-
-            conexion.Close();
-        }
-
-        return tablero;
     }
 
     public void Delete(int id_buscado)
@@ -84,12 +95,4 @@ public class TareasRepository : ITareasRepository
             connection.Close();
         }
     }
-
-
-
-
-
-
-
-
 }

@@ -70,7 +70,6 @@ namespace mvc.Controllers
       return RedirectToAction("Index");
     }
 
-
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
@@ -86,9 +85,6 @@ namespace mvc.Controllers
         return StatusCode(500, "No se pudo eliminar el usuario");
       }
     }
-
-
-
 
     [HttpPost]
     public IActionResult ModificarUsuario([FromForm] Usuario usuario)
@@ -120,6 +116,5 @@ namespace mvc.Controllers
         return StatusCode(500, $"Error interno: {ex.Message}");
       }
     }
-
   }
 }

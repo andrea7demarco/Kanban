@@ -14,7 +14,6 @@ public class TablerosRepository : ITablerosRepository
     {
         List<Tablero> lista_tableros = new List<Tablero>();
 
-
         using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
         {
             string query = "SELECT * FROM Tablero";
@@ -33,6 +32,7 @@ public class TablerosRepository : ITablerosRepository
             }
             conexion.Close();
         }
+
         return lista_tableros;
     }
 
@@ -99,10 +99,10 @@ public class TablerosRepository : ITablerosRepository
                         Descripcion = reader["descripcion"].ToString()
                     };
                 }
-
             }
         }
-        return tablero ?? throw new Exception("Usuario no encontrado");
+
+        return tablero ?? throw new Exception("Tablero no encontrado");
     }
 
 
@@ -113,6 +113,7 @@ public class TablerosRepository : ITablerosRepository
             //hacer la query para modificar tablero
             string query = "UPDATE Tablero SET id_usuario_propietario = @id_usuario_propietario, nombre = @nombre, descripcion = @descripcion WHERE id = @id";
             connection.Open();
+
             var command = new SqliteCommand(query, connection);
             command.Parameters.Add(new SqliteParameter("@id", tablero.Id));
             command.Parameters.Add(new SqliteParameter("@id_usuario_propietario", tablero.IdUsuarioPropietario));
@@ -153,40 +154,4 @@ public class TablerosRepository : ITablerosRepository
 
         return lista_tableros;
     }
-
-
-public List<Tarea> GetTareas(int idTablero)
-{
-    List<Tarea> lista_tareas = new List<Tarea>();
-
-    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
-    {
-        string query = "SELECT * FROM Tarea WHERE id_tablero = @idTablero";
-        SqliteCommand command = new SqliteCommand(query, conexion);
-        command.Parameters.AddWithValue("@idTablero", idTablero);
-        conexion.Open();
-        SqliteDataReader reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            Tarea tarea = new Tarea();
-            tarea.Id = Convert.ToInt32(reader["id"]);
-            tarea.IdTablero = Convert.ToInt32(reader["id_tablero"]);
-            tarea.IdUsuarioAsignado = Convert.ToInt32(reader["id_usuario_asignado"]);
-            tarea.Nombre = reader["nombre"].ToString();
-            tarea.Estado = (EstadoTarea)Convert.ToInt32(reader["estado"]);
-            tarea.Descripcion = reader["descripcion"].ToString();
-            tarea.Color = reader["color"].ToString();
-            lista_tareas.Add(tarea);
-        }
-
-        conexion.Close();
-    }
-
-    return lista_tareas;
-}
-
-
-
-
-
 }

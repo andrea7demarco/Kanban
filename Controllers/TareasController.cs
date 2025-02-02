@@ -20,36 +20,11 @@ namespace mvc.Controllers
     public TareasController(ILogger<TareasController> logger, ITareasRepository tareasRepository)
     {
       _logger = logger;
-      _tareasRepository = new TareasRepository(@"Data Source = DB/Kanban.db;Cache=Shared");
+      _tareasRepository = tareasRepository;
     }
-
-
-[HttpGet]
-[Route("Detalles/{id}")]
-public IActionResult Detalles(int id)
-{
-    var tablero = _tareasRepository.GetTableroPorUsuario(id);
-    if (tablero == null)
-    {
-        return NotFound();
-    }
-
-    var tareas = _tareasRepository.GetTareas(id);
-
-    // Crear el modelo correcto
-    var viewModel = new ViewModels.TableroViewModel
-    {
-        Tablero = tablero,
-        Tareas = tareas
-    };
-
-    return View(viewModel);
-}
-
-
 
     [HttpGet]
-    [Route("Agregar")]
+    [Route("")]
     public IActionResult Agregar()
     {
       return View();
@@ -65,11 +40,10 @@ public IActionResult Detalles(int id)
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
-      Console.WriteLine($"ID recibido: {id}"); // Asegúrate de que este log aparece
       try
       {
         _tareasRepository.Delete(id);
-        return RedirectToAction("Index");
+        return RedirectToAction("Index"); //q hagooooo
       }
       catch (Exception ex)
       {
@@ -78,70 +52,82 @@ public IActionResult Detalles(int id)
       }
     }
 
-/*    [HttpGet]
-    [Route("Modificar/{id}")]
-    public IActionResult Modificar(int id)
-    {
-      var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
-      if (usuario == null)
-      {
-        return NotFound("Usuario no encontrado");
-      }
-      return View(usuario);
-    }
-
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-      return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
-
     [HttpPost]
-    [Route("GuardarUsuario")]
-    public IActionResult GuardarUsuario([FromForm] Usuario usuario)
+    [Route("GuardarTarea")]
+    public IActionResult GuardarTarea([FromForm] int idTablero, [FromForm] EstadoTarea estado)
     {
-      _usuariosRepository.CrearUsuario(usuario);
-      return RedirectToAction("Index");
+      if (ModelState.IsValid)
+      {
+        Tarea nuevaTarea = _tareasRepository.CrearTarea(idTablero);
+        return RedirectToAction("DetallesTablero", "Tableros", new { id = idTablero });
+      }
+      return View();
     }
 
+    /*    [HttpGet]
+        [Route("Modificar/{id}")]
+        public IActionResult Modificar(int id)
+        {
+          var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
+          if (usuario == null)
+          {
+            return NotFound("Usuario no encontrado");
+          }
+          return View(usuario);
+        }
+
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+          return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        [HttpPost]
+        [Route("GuardarUsuario")]
+        public IActionResult GuardarUsuario([FromForm] Usuario usuario)
+        {
+          _usuariosRepository.CrearUsuario(usuario);
+          return RedirectToAction("Index");
+        }
 
 
 
 
 
 
-    [HttpPost]
-    public IActionResult ModificarUsuario([FromForm] Usuario usuario)
-    {
-      try
-      {
-        // Valida el modelo recibido
-        if (!ModelState.IsValid)
-          return BadRequest("Datos inválidos.");
 
-        // Busca el usuario en la base de datos
-        Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
-        if (entidad == null)
-          return NotFound("Usuario no encontrado.");
+        [HttpPost]
+        public IActionResult ModificarUsuario([FromForm] Usuario usuario)
+        {
+          try
+          {
+            // Valida el modelo recibido
+            if (!ModelState.IsValid)
+              return BadRequest("Datos inválidos.");
 
-        // Actualiza las propiedades del usuario
-        entidad.NombreDeUsuario = usuario.NombreDeUsuario;
-        entidad.Password = usuario.Password;
-        entidad.Rol = usuario.Rol;
+            // Busca el usuario en la base de datos
+            Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
+            if (entidad == null)
+              return NotFound("Usuario no encontrado.");
 
-        // Aplica la modificación
-        _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
+            // Actualiza las propiedades del usuario
+            entidad.NombreDeUsuario = usuario.NombreDeUsuario;
+            entidad.Password = usuario.Password;
+            entidad.Rol = usuario.Rol;
 
-        // Redirige a la lista de usuarios
-        return RedirectToAction("Index");
-      }
-      catch (Exception ex)
-      {
-        return StatusCode(500, $"Error interno: {ex.Message}");
-      }
-    }
-*/
+            // Aplica la modificación
+            _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
+
+            // Redirige a la lista de usuarios
+            return RedirectToAction("Index");
+          }
+          catch (Exception ex)
+          {
+            return StatusCode(500, $"Error interno: {ex.Message}");
+          }
+        }
+    */
   }
 
 }

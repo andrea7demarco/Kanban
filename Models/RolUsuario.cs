@@ -5,5 +5,4 @@ namespace Models
         Administrador = 1,
         Operador = 2
     }
-
 }

@@ -5,5 +5,4 @@ public class Usuario
     public string? NombreDeUsuario {get;set;}
     public string? Password {get;set;}
     public RolUsuario Rol {get;set;}
-
 }

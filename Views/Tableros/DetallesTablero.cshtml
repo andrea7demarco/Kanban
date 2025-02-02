@@ -1,4 +1,5 @@
-@model ViewModels.TableroViewModel;
+@using Models;
+@model ViewModels.TableroViewModel
 
 
 @{
@@ -11,95 +12,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalles del Tablero</title>
+    <title>Tablero de Tareas</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
     <style>
-        .tablero-header {
+        .kanban-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 250px;
             background: #f8f9fa;
             padding: 15px;
             border-radius: 8px;
             box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 20px;
         }
 
-        .tablero-header h1 {
-            margin: 0;
-            font-size: 1.8rem;
+        .kanban-column h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
         }
 
-        .tablero-header p {
-            margin: 0;
-            font-size: 1rem;
-            color: #666;
+        .tarea-card {
+            background: var(--note-color, #fff9c4);
+            /* Amarillo post-it */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
+            position: relative;
+
+            min-height: 100px;
         }
 
-        .tablero-header .btn-group {
-            display: flex;
-            gap: 10px;
+        .tarea-card::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            width: 30px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            transform: translateX(-50%);
+        }
+
+        .btn-sm {
+            margin: 2px;
+        }
+
+        .badge {
+            font-size: 0.85rem;
+        }
+
+        .tarea-info {
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .btn-close-tarea {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: rgba(0, 0, 0, 0.3);
+            /* Oscurece ligeramente */
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .tarea-card {
+            position: relative;
+            background: var(--note-color, #fff9c4);
+            /* Color de la tarea */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
+            min-height: 100px;
+        }
+
+        /* Ajuste dinámico del color */
+        .tarea-card .btn-close-tarea {
+            color: color-mix(in srgb, var(--note-color) 60%, black 40%);
+            /* Hace la cruz más oscura */
+            opacity: 0.5;
+        }
+
+        .tarea-card:hover .btn-close-tarea {
+            opacity: 1;
+            transform: scale(1.2);
         }
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 </head>
 
-<body>
-    <main class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center tablero-header">
-            <div>
-                <h1>@Model.Tablero.Nombre</h1>
-                <p><strong>ID:</strong> @Model.Tablero.Id | <strong> ID Propietario: @Model.Tablero.IdUsuarioPropietario</strong></p>
-                <p>Descripcion: @Model.Tablero.Descripcion</p>
+<section>
+    <!-- Formulario oculto para agregar tarea -->
+    <form class="form-tarea" id="form-@Model.Tareas.(EstadoTarea).estado" style="display: none;" method="post"
+        action="@Url.Action("GuardarTarea", "Tareas")">
+        <input type="hidden" name="IdTablero" value="@Model.Tablero.Id">
+        <input type="hidden" name="Estado" value="@Model.Tareas.(EstadoTarea).estado">
+        <input type="text" name="Descripcion" class="input-tarea" placeholder="Escribe una tarea..." required>
+        <button type="submit" class="btn btn-sm btn-success">✔</button>
+        <button type="button" class="btn btn-sm btn-danger"
+            onclick="ocultarFormulario('@Model.Tareas.(EstadoTarea).estado')">✖</button>
+    </form>
+    <div class="d-flex justify-content-between align-items-center tablero-header">
+        <div>
+            <h1>@Model.Tablero.Nombre</h1>
+            <p><strong>ID:</strong> @Model.Tablero.Id | <strong> ID Propietario:
+                    @Model.Tablero.IdUsuarioPropietario</strong></p>
+            <p>Descripcion: @Model.Tablero.Descripcion</p>
 
-            </div>
-            <div class="btn-group">
-                <button class="btn btn-primary"
-                    onclick="location.href='@Url.Action("Modificar", "Tableros", new { id = Model.Tablero.Id })'">Editar</button>
-                <button class="btn btn-danger"
-                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este tablero?')) location.href='@Url.Action("Eliminar", "Tableros", new { id = Model.Tablero.Id })'">Eliminar</button>
-                <button class="btn btn-secondary"
-                    onclick="location.href='@Url.Action("Index", "Tableros")'">Volver</button>
-            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary"
+                onclick="location.href='@Url.Action("Modificar", "Tableros", new { id = Model.Tablero.Id })'">Editar</button>
+            <button class="btn btn-danger"
+                onclick="if(confirm('¿Estás seguro de que deseas eliminar este tablero?')) location.href='@Url.Action("Eliminar", "Tableros", new { id = Model.Tablero.Id })'">Eliminar</button>
+            <button class="btn btn-secondary" onclick="location.href='@Url.Action("Index", "Tableros")'">Volver</button>
+        </div>
+    </div>
+</section>
+
+<body>
+    <main class="container">
+        <h2 class="text-center my-4">📌 Tablero de Tareas (Post-its)</h2>
+        <button class="btn btn-primary my-3" data-bs-toggle="modal" data-bs-target="#modalAgregarTarea">
+            Agregar tarea
+        </button>
+
+        <div class="kanban-container">
+            @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)))
+            {
+                <div class="kanban-column">
+                    <h3>@estado</h3>
+                    @foreach (var tarea in Model.Tareas.Where(t => t.Estado == (EstadoTarea)estado))
+                    {
+                        <div class="tarea-card" style="--note-color: @tarea.Color">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-secondary">Tarea #@tarea.Id</span>
+                            </div>
+                            <button class="btn-close-tarea"
+                                onclick="if(confirm('Desea eliminar esta tarea?')) location.href='@Url.Action("Eliminar", "Tareas", new { id = tarea.Id })'">
+                                ❌
+                            </button>
+                            <h5 class="mt-2">@tarea.Nombre</h5>
+                            <p class="tarea-info"><strong>👤 Usuario:</strong> @tarea.IdUsuarioAsignado</p>
+                            <p>@tarea.Descripcion</p>
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-primary btn-sm"
+                                    onclick="location.href='@Url.Action("Editar", "Tareas", new { id = tarea.Id })'">
+                                    Editar
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
 
+        <!-- Modal para agregar tarea -->
+        <div class="modal fade" id="modalAgregarTarea" tabindex="-1" aria-labelledby="modalAgregarTareaLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalAgregarTareaLabel">Agregar Nueva Tarea</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="formAgregarTarea">
+                            <input type="hidden" name="IdTablero" value="@Model.Tablero.Id">
+                            
+                            <div class="mb-3">
+                                <label for="nombreTarea" class="form-label">Nombre de la tarea</label>
+                                <input type="text" class="form-control" id="nombreTarea" name="Nombre" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="descripcionTarea" class="form-label">Descripción</label>
+                                <textarea class="form-control" id="descripcionTarea" name="Descripcion" required></textarea>
+                            </div>
 
-        <div id="tablero-tareas">
-            <h2>Tareas</h2>
-
-@if (Model.Tareas.Count == 0)
-{
-    <p>No hay tareas asignadas a este tablero.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Estado</th>
-                <th>Descripcion</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var tarea in Model.Tareas)
-            {
-                <tr>
-                    <td>@tarea.Id</td>
-                    <td>@tarea.Nombre</td>
-                    <td>@tarea.Estado</td>
-                    <td>@tarea.Descripcion</td>
-                    <td>
-                        <a href="@Url.Action("Editar", "Tareas", new { id = tarea.Id })" class="btn btn-sm btn-warning">Editar</a>
-                        <a href="@Url.Action("Eliminar", "Tareas", new { id = tarea.Id })" class="btn btn-sm btn-danger">Eliminar</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-
+                            <div class="mb-3">
+                                <label for="estadoTarea" class="form-label">Estado</label>
+                                <select class="form-select" id="estadoTarea" name="Estado" required>
+                                    @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)))
+                                    {
+                                        <option value="@estado">@estado</option>
+                                    }
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">Guardar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 </body>
-
 </html>
+
+<script>
+    function mostrarFormulario(estado) {
+        document.getElementById('form-' + estado).style.display = 'block';
+    }
+
+    function ocultarFormulario(estado) {
+        document.getElementById('form-' + estado).style.display = 'none';
+    }
+</script>
