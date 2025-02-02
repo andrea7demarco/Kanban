@@ -91,24 +91,17 @@ namespace mvc.Controllers
     {
       try
       {
-        // Valida el modelo recibido
+
         if (!ModelState.IsValid)
           return BadRequest("Datos inválidos.");
-
-        // Busca el usuario en la base de datos
         Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
         if (entidad == null)
           return NotFound("Usuario no encontrado.");
-
-        // Actualiza las propiedades del usuario
         entidad.NombreDeUsuario = usuario.NombreDeUsuario;
         entidad.Password = usuario.Password;
         entidad.Rol = usuario.Rol;
-
-        // Aplica la modificación
         _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
 
-        // Redirige a la lista de usuarios
         return RedirectToAction("Index");
       }
       catch (Exception ex)

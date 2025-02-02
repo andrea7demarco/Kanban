@@ -61,21 +61,36 @@ public class TablerosRepository : ITablerosRepository
         }
     }
 
-    public void Delete(int id_buscado)
+//manejar excepciones
+public void Delete(int id_buscado)
+{
+    using (var connection = new SqliteConnection(_cadenaDeConexion))
     {
-        using (var connection = new SqliteConnection(_cadenaDeConexion))
+        connection.Open();
+        string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_tablero = @id_buscado";
+        using (var checkCommand = new SqliteCommand(checkQuery, connection))
         {
-            connection.Open();
-            string query = "DELETE FROM Tablero WHERE id = @id_buscado  "; // solo se puede eliminar si no tiene tareas cargadas AGREGAR ESO
-            using (var command = new SqliteCommand(query, connection))
+            checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+            int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
+
+            if (tareasCount > 0)
             {
-                command.Parameters.AddWithValue("@id_buscado", id_buscado);
-                var rowsAffected = command.ExecuteNonQuery();
-                Console.WriteLine($"Filas afectadas: {rowsAffected}");
+                Console.WriteLine("No se puede eliminar el tablero porque tiene tareas asociadas.");
+                return;
             }
-            connection.Close();
         }
+        string deleteQuery = "DELETE FROM Tablero WHERE id = @id_buscado";
+        using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
+        {
+            deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+            var rowsAffected = deleteCommand.ExecuteNonQuery();
+            Console.WriteLine($"Filas afectadas: {rowsAffected}");
+        }
+
+        connection.Close();
     }
+}
+
 
     public Tablero BuscaTableroPorID(int id)
     {

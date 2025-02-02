@@ -113,16 +113,6 @@
 </head>
 
 <section>
-    <!-- Formulario oculto para agregar tarea -->
-    <form class="form-tarea" id="form-@Model.Tareas.(EstadoTarea).estado" style="display: none;" method="post"
-        action="@Url.Action("GuardarTarea", "Tareas")">
-        <input type="hidden" name="IdTablero" value="@Model.Tablero.Id">
-        <input type="hidden" name="Estado" value="@Model.Tareas.(EstadoTarea).estado">
-        <input type="text" name="Descripcion" class="input-tarea" placeholder="Escribe una tarea..." required>
-        <button type="submit" class="btn btn-sm btn-success">✔</button>
-        <button type="button" class="btn btn-sm btn-danger"
-            onclick="ocultarFormulario('@Model.Tareas.(EstadoTarea).estado')">✖</button>
-    </form>
     <div class="d-flex justify-content-between align-items-center tablero-header">
         <div>
             <h1>@Model.Tablero.Nombre</h1>
@@ -130,13 +120,6 @@
                     @Model.Tablero.IdUsuarioPropietario</strong></p>
             <p>Descripcion: @Model.Tablero.Descripcion</p>
 
-        </div>
-        <div class="btn-group">
-            <button class="btn btn-primary"
-                onclick="location.href='@Url.Action("Modificar", "Tableros", new { id = Model.Tablero.Id })'">Editar</button>
-            <button class="btn btn-danger"
-                onclick="if(confirm('¿Estás seguro de que deseas eliminar este tablero?')) location.href='@Url.Action("Eliminar", "Tableros", new { id = Model.Tablero.Id })'">Eliminar</button>
-            <button class="btn btn-secondary" onclick="location.href='@Url.Action("Index", "Tableros")'">Volver</button>
         </div>
     </div>
 </section>
@@ -171,6 +154,10 @@
                                     onclick="location.href='@Url.Action("Editar", "Tareas", new { id = tarea.Id })'">
                                     Editar
                                 </button>
+                                <button class="btn btn-primary my-3" data-bs-toggle="modal" data-bs-target="#modalAsignarTarea">
+                                    Asignar
+                                </button>
+
                             </div>
                         </div>
                     }
@@ -179,7 +166,8 @@
         </div>
 
         <!-- Modal para agregar tarea -->
-        <div class="modal fade" id="modalAgregarTarea" tabindex="-1" aria-labelledby="modalAgregarTareaLabel" aria-hidden="true">
+        <div class="modal fade" id="modalAgregarTarea" tabindex="-1" aria-labelledby="modalAgregarTareaLabel"
+            aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -187,38 +175,75 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
-                        <form id="formAgregarTarea">
-                            <input type="hidden" name="IdTablero" value="@Model.Tablero.Id">
-                            
-                            <div class="mb-3">
-                                <label for="nombreTarea" class="form-label">Nombre de la tarea</label>
-                                <input type="text" class="form-control" id="nombreTarea" name="Nombre" required>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="descripcionTarea" class="form-label">Descripción</label>
-                                <textarea class="form-control" id="descripcionTarea" name="Descripcion" required></textarea>
-                            </div>
 
-                            <div class="mb-3">
-                                <label for="estadoTarea" class="form-label">Estado</label>
-                                <select class="form-select" id="estadoTarea" name="Estado" required>
-                                    @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)))
+                        <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tablero.Id">
+
+                        <div class="mb-3">
+                            <label for="Nombre" class="form-label">Nombre de la tarea</label>
+                            <input type="text" class="form-control" id="Nombre" name="Nombre" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Descripcion" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="Descripcion" name="Descripcion" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Estado" class="form-label">Estado</label>
+                            <select class="form-select" id="Estado" name="Estado" required>
+                                @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)).Cast<EstadoTarea>())
+                                {
+                                    if (estado == EstadoTarea.Doing || estado == EstadoTarea.ToDo)
                                     {
                                         <option value="@estado">@estado</option>
                                     }
-                                </select>
-                            </div>
-                            
-                            <button type="submit" class="btn btn-success">Guardar</button>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        </form>
+                                }
+                            </select>
+                        </div>
+
+
+                        <button type="button" class="btn btn-success" onclick="agregarTarea()">Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- #modal para Asignar tarea a un usuario  -->
+        <div class="modal fade" id="modalAsignarTarea" tabindex="-1" aria-labelledby="modalAsignarTareaLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalAsignarTareaLabel">Asignar tarea a un usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+
+                        <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tablero.Id">
+                        <div class="mb-3">
+                            <label for="IdUsuarioAsignado" class="form-label">Usuario Asignado</label>
+                            <select class="form-select" id="IdUsuarioAsignado" name="IdUsuarioAsignado" required>
+                                @foreach (var usuario in Model.Tareas.)
+                                {
+                                    if (estado == EstadoTarea.Doing || estado == EstadoTarea.ToDo)
+                                    {
+                                        <option value="@estado">@estado</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+
+                        <button type="button" class="btn btn-success" onclick="agregarTarea()">Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 </body>
+
 </html>
 
 <script>
@@ -228,5 +253,26 @@
 
     function ocultarFormulario(estado) {
         document.getElementById('form-' + estado).style.display = 'none';
+    }
+
+    function agregarTarea() {
+        let tarea = {
+            IdTablero: document.getElementById("IdTablero").value,
+            Nombre: document.getElementById("Nombre").value,
+            Descripcion: document.getElementById("Descripcion").value,
+            Estado: document.getElementById("Estado").value
+        };
+
+        fetch("@Url.Action("GuardarTarea", "Tareas")", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(tarea)
+        }).then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert("Error al agregar la tarea");
+            }
+        });
     }
 </script>

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Models;
 public class Tarea
 {
@@ -6,6 +8,8 @@ public class Tarea
     public string? Nombre {get; set;}
     public string? Descripcion {get; set;}
     public string? Color {get;set;}
-    public int IdUsuarioAsignado {get;set;}
+    public int? IdUsuarioAsignado {get;set;}
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public EstadoTarea Estado {get;set;}
 }

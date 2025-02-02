@@ -1,10 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
-using System.Diagnostics;
-using System.Net.Cache;
-using Microsoft.Extensions.Logging;
-using proyecto.Models;
-using Models;
 
 
 namespace mvc.Controllers
@@ -23,27 +18,13 @@ namespace mvc.Controllers
       _tareasRepository = tareasRepository;
     }
 
-    [HttpGet]
-    [Route("")]
-    public IActionResult Agregar()
-    {
-      return View();
-    }
-
-    [HttpGet]
-    [Route("Privacy")]
-    public IActionResult Privacy()
-    {
-      return View();
-    }
-
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
       try
       {
         _tareasRepository.Delete(id);
-        return RedirectToAction("Index"); //q hagooooo
+       return RedirectToAction("DetallesTablero", "Tableros");
       }
       catch (Exception ex)
       {
@@ -54,12 +35,12 @@ namespace mvc.Controllers
 
     [HttpPost]
     [Route("GuardarTarea")]
-    public IActionResult GuardarTarea([FromForm] int idTablero, [FromForm] EstadoTarea estado)
+    public IActionResult GuardarTarea([FromBody] Tarea nuevaTarea)
     {
       if (ModelState.IsValid)
       {
-        Tarea nuevaTarea = _tareasRepository.CrearTarea(idTablero);
-        return RedirectToAction("DetallesTablero", "Tableros", new { id = idTablero });
+        _tareasRepository.CrearTarea(nuevaTarea);
+        return RedirectToAction("DetallesTablero", "Tableros", new { id = nuevaTarea.IdTablero });
       }
       return View();
     }

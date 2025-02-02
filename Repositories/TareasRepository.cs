@@ -12,74 +12,87 @@ public class TareasRepository : ITareasRepository
 
     //● Listar todas las tareas de un tablero específico. (recibe un idTablero, devuelve un list
     //de tareas)
-    public Tarea CrearTarea(int idTablero)
+public Tarea CrearTarea(Tarea tarea)
+{
+    string query = "INSERT INTO Tarea (id_tablero, nombre, estado, descripcion, color, id_usuario_asignado) " +
+                   "VALUES (@id_tablero, @nombre, @estado, @descripcion, @color, @id_usuario_asignado);";
+
+    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
     {
-        string query = "INSERT INTO Tarea (idTablero, nombre, estado, descripcion, color, id_usuario_asignado) " +
-                       "VALUES (@idTablero, @nombre, @estado, @descripcion, @color, @idUsuarioAsignado); ";
-
-        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        conexion.Open();
+        using (SqliteCommand command = new SqliteCommand(query, conexion))
         {
-            conexion.Open();
-            using (SqliteCommand command = new SqliteCommand(query, conexion))
+            command.Parameters.Add(new SqliteParameter("@id_tablero", tarea.IdTablero));
+            command.Parameters.Add(new SqliteParameter("@nombre", tarea.Nombre));
+            command.Parameters.Add(new SqliteParameter("@estado", (int)tarea.Estado));
+            command.Parameters.Add(new SqliteParameter("@descripcion", tarea.Descripcion));
+
+            if (!string.IsNullOrEmpty(tarea.Color))
             {
-                string nombreDefault = "Nueva Tarea";
-                string descripcionDefault = "Descripción pendiente...";
-                EstadoTarea estadoDefault = EstadoTarea.ToDo;
-                string colorDefault = "#fff9c4"; // Amarillo post-it
-                int idUsuarioAsignado = 1;
-
-                command.Parameters.AddWithValue("@idTablero", idTablero);
-                command.Parameters.AddWithValue("@nombre", nombreDefault);
-                command.Parameters.AddWithValue("@estado", estadoDefault);
-                command.Parameters.AddWithValue("@descripcion", descripcionDefault);
-                command.Parameters.AddWithValue("@color", colorDefault);
-                command.Parameters.AddWithValue("@idUsuarioAsignado", idUsuarioAsignado);
-
-                int nuevoId = Convert.ToInt32(command.ExecuteScalar());
-
-                return new Tarea
-                {
-                    Id = nuevoId,
-                    IdTablero = idTablero,
-                    Nombre = nombreDefault,
-                    Estado = estadoDefault,
-                    Descripcion = descripcionDefault,
-                    Color = colorDefault,
-                    IdUsuarioAsignado = idUsuarioAsignado
-                };
+                command.Parameters.Add(new SqliteParameter("@color", tarea.Color));
             }
-        }
-    }
-
-    public List<Tarea> GetTareas(int idTablero)
-    {
-        List<Tarea> lista_tareas = new List<Tarea>();
-
-        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
-        {
-            string query = "SELECT * FROM Tarea WHERE id_tablero = @idTablero";
-            SqliteCommand command = new SqliteCommand(query, conexion);
-            command.Parameters.AddWithValue("@idTablero", idTablero);
-            conexion.Open();
-            SqliteDataReader reader = command.ExecuteReader();
-            while (reader.Read())
+            else
             {
-                Tarea tarea = new Tarea();
-                tarea.Id = Convert.ToInt32(reader["id"]);
-                tarea.IdTablero = Convert.ToInt32(reader["id_tablero"]);
-                tarea.IdUsuarioAsignado = Convert.ToInt32(reader["id_usuario_asignado"]);
-                tarea.Nombre = reader["nombre"].ToString();
-                tarea.Estado = (EstadoTarea)Convert.ToInt32(reader["estado"]);
-                tarea.Descripcion = reader["descripcion"].ToString();
-                tarea.Color = reader["color"].ToString();
-                lista_tareas.Add(tarea);
+                command.Parameters.Add(new SqliteParameter("@color", DBNull.Value));
             }
 
-            conexion.Close();
+            if (tarea.IdUsuarioAsignado.HasValue)
+            {
+                command.Parameters.Add(new SqliteParameter("@id_usuario_asignado", tarea.IdUsuarioAsignado.Value));
+            }
+            else
+            {
+                command.Parameters.Add(new SqliteParameter("@id_usuario_asignado", DBNull.Value));
+            }
+
+            int nuevoId = Convert.ToInt32(command.ExecuteScalar());
+
+            return new Tarea
+            {
+                Id = nuevoId,
+                IdTablero = tarea.IdTablero,
+                Nombre = tarea.Nombre,
+                Estado = tarea.Estado,
+                Descripcion = tarea.Descripcion,
+                Color = tarea.Color,
+                IdUsuarioAsignado = tarea.IdUsuarioAsignado
+            };
+        }
+    }
+}
+
+
+public List<Tarea> GetTareas(int idTablero)
+{
+    List<Tarea> lista_tareas = new List<Tarea>();
+
+    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+    {
+        string query = "SELECT * FROM Tarea WHERE id_tablero = @idTablero";
+        SqliteCommand command = new SqliteCommand(query, conexion);
+        command.Parameters.AddWithValue("@idTablero", idTablero);
+        conexion.Open();
+        SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            Tarea tarea = new Tarea();
+            tarea.Id = Convert.ToInt32(reader["id"]);
+            tarea.IdTablero = Convert.ToInt32(reader["id_tablero"]);
+            tarea.IdUsuarioAsignado = reader["id_usuario_asignado"] != DBNull.Value ? Convert.ToInt32(reader["id_usuario_asignado"]) : (int?)null;
+            tarea.Nombre = reader["nombre"].ToString();
+            tarea.Estado = (EstadoTarea)Convert.ToInt32(reader["estado"]);
+            tarea.Descripcion = reader["descripcion"].ToString();
+            tarea.Color = reader["color"].ToString();
+            
+            lista_tareas.Add(tarea);
         }
 
-        return lista_tareas;
+        conexion.Close();
     }
+
+    return lista_tareas;
+}
+
 
     public void Delete(int id_buscado)
     {

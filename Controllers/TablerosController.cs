@@ -27,7 +27,7 @@ namespace mvc.Controllers
     public IActionResult Index()
     {
       var tableros = _tablerosRepository.GetTableros();
-    
+
       return View(tableros);
     }
 
@@ -45,46 +45,29 @@ namespace mvc.Controllers
       return View();
     }
 
-[HttpGet]
-[Route("DetallesTablero/{id}")]
-public IActionResult DetallesTablero(int id)
-{
+    [HttpGet]
+    [Route("DetallesTablero/{id}")]
+    public IActionResult DetallesTablero(int id)
+    {
 
-    var tablero = _tablerosRepository.BuscaTableroPorID(id);
-    if (tablero == null)
-    {
+      var tablero = _tablerosRepository.BuscaTableroPorID(id);
+      if (tablero == null)
+      {
         return RedirectToAction("Index");
-    }
-    var tareas = _tareasRepository.GetTareas(id);
-    var viewModel = new ViewModels.TableroViewModel
-    {
+      }
+      var tareas = _tareasRepository.GetTareas(id);
+      var viewModel = new ViewModels.TableroViewModel
+      {
         Tablero = tablero,
         Tareas = tareas
-    };
-    return View(viewModel);
-}
-
-
-
-
-[HttpGet]
-[Route("ListarPorUsuario")]
-public IActionResult ListarPorUsuario (int id)
-{
-    if (id == null)
-    {
-        return RedirectToAction("Index");
+      };
+      return View(viewModel);
     }
 
-    var tablero = _tablerosRepository.GetTablerosPorUsuario(id);
 
-    if (tablero == null)
-    {
-        return RedirectToAction("Index");
-    }
 
-    return View(tablero);
-}
+
+
 
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -159,8 +142,8 @@ public IActionResult ListarPorUsuario (int id)
     }
 
     [HttpGet]
-    [Route("Buscar")]
-    public IActionResult Buscar(int id)
+    [Route("ListarPorTablero")]
+    public IActionResult ListarPorTablero(int id)
     {
       var tablero = _tablerosRepository.BuscaTableroPorID(id);
 
@@ -171,6 +154,25 @@ public IActionResult ListarPorUsuario (int id)
       }
 
       return View("DetallesTablero", tablero);
+    }
+
+    [HttpGet]
+    [Route("ListarPorUsuario")]
+    public IActionResult ListarPorUsuario(int id)
+    {
+      if (id == null)
+      {
+        return RedirectToAction("Index");
+      }
+
+      var tablero = _tablerosRepository.GetTablerosPorUsuario(id);
+
+      if (tablero == null)
+      {
+        return RedirectToAction("Index");
+      }
+
+      return View(tablero);
     }
 
 
@@ -190,7 +192,10 @@ public IActionResult ListarPorUsuario (int id)
       return View("DetallesTablero", tablero);
     }
 
+
   }
+
+
 
 
 
