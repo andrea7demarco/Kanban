@@ -8,6 +8,7 @@ builder.Services.AddSingleton<string>(CadenaDeConexion);
 
 builder.Services.AddScoped<ITablerosRepository, TablerosRepository>();
 builder.Services.AddScoped<ITareasRepository, TareasRepository>();
+builder.Services.AddScoped<IUsuariosRepository, UsuariosRepository>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

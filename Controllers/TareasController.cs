@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
+using ViewModels; // Add this line to include the namespace for AsignarTareaViewModel
 
 
 namespace mvc.Controllers
@@ -24,7 +25,7 @@ namespace mvc.Controllers
       try
       {
         _tareasRepository.Delete(id);
-       return RedirectToAction("DetallesTablero", "Tableros");
+        return RedirectToAction("DetallesTablero", "Tableros");
       }
       catch (Exception ex)
       {
@@ -43,6 +44,87 @@ namespace mvc.Controllers
         return RedirectToAction("DetallesTablero", "Tableros", new { id = nuevaTarea.IdTablero });
       }
       return View();
+    }
+
+/*[HttpPut("AsignarUsuario")]
+public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
+{
+    try
+    {
+        if (request == null || request.IdTarea == 0)
+        {
+            return BadRequest("Datos de la tarea no válidos.");
+        }
+        var tarea = _tareasRepository.BuscarTareaPorID(request.IdTarea);
+        if (tarea == null)
+        {
+            return NotFound("Tarea no encontrada.");
+        }
+        _tareasRepository.AsignarUsuarioATarea(request.IdUsuarioAsignado, request.IdTarea);
+
+        return RedirectToAction("DetallesTablero", new { id = tarea.IdTablero });
+    }
+    catch (Exception ex)
+    {
+        return BadRequest(ex.Message);
+    }
+}
+  */
+
+  [HttpPut("AsignarUsuario")]
+public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
+{
+    try
+    {
+        if (request == null || request.IdTarea == 0)
+        {
+            return BadRequest(new { message = "Datos de la tarea no válidos." });
+        }
+        
+        var tarea = _tareasRepository.BuscarTareaPorID(request.IdTarea);
+        if (tarea == null)
+        {
+            return NotFound(new { message = "Tarea no encontrada." });
+        }
+
+        _tareasRepository.AsignarUsuarioATarea(request.IdUsuarioAsignado, request.IdTarea);
+
+        return Ok(new { message = "Tarea asignada correctamente." }); // 🔹 Asegura que siempre se envíe un JSON
+    }
+    catch (Exception ex)
+    {
+        return BadRequest(new { message = "Error al asignar la tarea: " + ex.Message });
+    }
+}
+ 
+
+
+    [HttpPut]
+    [Route("ModificarTarea")]
+    public IActionResult ModificarTarea([FromForm] Tarea tarea)
+    {
+      try
+      {
+        if (!ModelState.IsValid)
+          return BadRequest("Datos inválidos.");
+        Tarea entidad = _tareasRepository.BuscarTareaPorID(tarea.Id);
+        if (entidad == null)
+          return NotFound("Tarea no encontrada");
+
+        entidad.Nombre = tarea.Nombre;
+        entidad.Estado = tarea.Estado;
+        entidad.Descripcion = tarea.Descripcion;
+        entidad.Color = tarea.Color;
+        entidad.IdUsuarioAsignado = tarea.IdUsuarioAsignado;
+
+        _tareasRepository.ModificarTarea(entidad.Id, entidad);
+
+        return RedirectToAction("Index");
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, $"Error interno: {ex.Message}");
+      }
     }
 
     /*    [HttpGet]
@@ -64,13 +146,6 @@ namespace mvc.Controllers
           return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        [HttpPost]
-        [Route("GuardarUsuario")]
-        public IActionResult GuardarUsuario([FromForm] Usuario usuario)
-        {
-          _usuariosRepository.CrearUsuario(usuario);
-          return RedirectToAction("Index");
-        }
 
 
 
@@ -78,36 +153,6 @@ namespace mvc.Controllers
 
 
 
-        [HttpPost]
-        public IActionResult ModificarUsuario([FromForm] Usuario usuario)
-        {
-          try
-          {
-            // Valida el modelo recibido
-            if (!ModelState.IsValid)
-              return BadRequest("Datos inválidos.");
-
-            // Busca el usuario en la base de datos
-            Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
-            if (entidad == null)
-              return NotFound("Usuario no encontrado.");
-
-            // Actualiza las propiedades del usuario
-            entidad.NombreDeUsuario = usuario.NombreDeUsuario;
-            entidad.Password = usuario.Password;
-            entidad.Rol = usuario.Rol;
-
-            // Aplica la modificación
-            _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
-
-            // Redirige a la lista de usuarios
-            return RedirectToAction("Index");
-          }
-          catch (Exception ex)
-          {
-            return StatusCode(500, $"Error interno: {ex.Message}");
-          }
-        }
     */
   }
 

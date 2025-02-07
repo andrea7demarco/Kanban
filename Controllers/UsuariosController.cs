@@ -12,13 +12,13 @@ namespace mvc.Controllers
   public class UsuariosController : Controller
   {
     // Referencia al repositorio
-    private readonly UsuariosRepository _usuariosRepository;
+    private readonly IUsuariosRepository _usuariosRepository;
     private readonly ILogger<UsuariosController> _logger;
 
-    public UsuariosController(ILogger<UsuariosController> logger)
+    public UsuariosController(ILogger<UsuariosController> logger, IUsuariosRepository usuariosRepository)
     {
       _logger = logger;
-      _usuariosRepository = new UsuariosRepository(@"Data Source = DB/Kanban.db;Cache=Shared");
+      _usuariosRepository = usuariosRepository;
     }
 
     [HttpGet]
@@ -110,4 +110,7 @@ namespace mvc.Controllers
       }
     }
   }
+
+
+
 }

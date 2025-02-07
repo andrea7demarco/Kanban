@@ -13,13 +13,15 @@ namespace mvc.Controllers
   {
     private readonly ITablerosRepository _tablerosRepository;
     private readonly ITareasRepository _tareasRepository;
+    private readonly IUsuariosRepository _usuariosRepository;
     private readonly ILogger<TablerosController> _logger;
 
-    public TablerosController(ILogger<TablerosController> logger, ITablerosRepository tablerosRepository, ITareasRepository tareasRepository)
+    public TablerosController(ILogger<TablerosController> logger, ITablerosRepository tablerosRepository, ITareasRepository tareasRepository, IUsuariosRepository usuariosRepository)
     {
       _logger = logger;
       _tablerosRepository = tablerosRepository;
       _tareasRepository = tareasRepository;
+      _usuariosRepository = usuariosRepository;
     }
 
     [HttpGet]
@@ -56,26 +58,21 @@ namespace mvc.Controllers
         return RedirectToAction("Index");
       }
       var tareas = _tareasRepository.GetTareas(id);
+      var usuarios = _usuariosRepository.GetUsuarios();
       var viewModel = new ViewModels.TableroViewModel
       {
         Tablero = tablero,
-        Tareas = tareas
+        Tareas = tareas,
+        Usuarios = usuarios,
       };
       return View(viewModel);
     }
-
-
-
-
-
-
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
       return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-
 
     [HttpPost]
     [Route("GuardarTablero")]
@@ -175,30 +172,17 @@ namespace mvc.Controllers
       return View(tablero);
     }
 
-
-
     [HttpGet]
     [Route("BuscarPorUsuario")]
     public IActionResult BuscarPorUsuario(int id)
     {
-      var tablero = _tablerosRepository.GetTablerosPorUsuario(id);
-
-      if (tablero == null)
+      var tableros = _tablerosRepository.GetTablerosPorUsuario(id); 
+      if (tableros == null || !tableros.Any())
       {
-        TempData["Error"] = "No se encontró un tablero con ese ID.";
+        TempData["Error"] = "No se encontraron tableros para este usuario.";
         return RedirectToAction("Index");
       }
-
-      return View("DetallesTablero", tablero);
+      return View("Index", tableros); 
     }
-
-
   }
-
-
-
-
-
-
-
 }

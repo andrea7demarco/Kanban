@@ -108,4 +108,99 @@ public List<Tarea> GetTareas(int idTablero)
             connection.Close();
         }
     }
+
+    //● Asignar Usuario a Tarea (recibe idUsuario y un idTarea)
+public void AsignarUsuarioATarea(int? idUsuario, int idTarea)
+{
+    using (var connection = new SqliteConnection(_cadenaDeConexion))
+    {
+        connection.Open();
+
+        var queryUpdate = "UPDATE Tarea SET id_usuario_asignado = @idUsuario WHERE Id = @idTarea";
+
+        using (var commandUpdate = new SqliteCommand(queryUpdate, connection))
+        {
+
+            if (idUsuario.HasValue)
+            {
+                commandUpdate.Parameters.AddWithValue("@idUsuario", idUsuario.Value);
+            }
+            else
+            {
+                commandUpdate.Parameters.AddWithValue("@idUsuario", DBNull.Value);
+            }
+
+            commandUpdate.Parameters.AddWithValue("@idTarea", idTarea);
+
+            try
+            {
+                int filasAfectadas = commandUpdate.ExecuteNonQuery();
+
+                if (filasAfectadas == 0)
+                {
+                    throw new Exception($"No se encontró la tarea con ID {idTarea}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al asignar usuario a la tarea: " + ex.Message);
+            }
+        }
+    }
+}
+
+
+
+public Tarea BuscarTareaPorID(int id)
+{
+    Tarea tarea = null;
+    using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
+    {
+        string query = "SELECT * FROM Tarea WHERE id = @id";
+        connection.Open();
+        var command = new SqliteCommand(query, connection);
+        command.Parameters.AddWithValue("@id", id);
+
+        using (SqliteDataReader reader = command.ExecuteReader())
+        {
+            if (reader.Read())
+            {
+                tarea = new Tarea
+                {
+                    Id = Convert.ToInt32(reader["id"]),
+                    IdTablero = Convert.ToInt32(reader["id_tablero"]),
+                    Nombre = reader["nombre"].ToString(),
+                    Descripcion = reader["descripcion"].ToString(),
+                    Estado = (EstadoTarea)Convert.ToInt32(reader["estado"]),
+                    Color = reader["color"].ToString(),
+                    IdUsuarioAsignado = reader["id_usuario_asignado"] != DBNull.Value 
+                        ? Convert.ToInt32(reader["id_usuario_asignado"]) 
+                        : (int?)null
+                };
+            }
+        }
+    }
+    return tarea ?? throw new Exception("Tarea no encontrada");
+}
+
+
+    public void ModificarTarea(int id, Tarea tarea)
+    {
+        using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
+        {
+            string query = "UPDATE Tarea SET nombre = @nombre, estado = @estado, descripcion = @descripcion, color = @color, id_usuario_asignado WHERE id = @id";
+            connection.Open();
+
+            var command = new SqliteCommand(query, connection);
+            command.Parameters.Add(new SqliteParameter("@id", tarea.Id));
+            command.Parameters.Add(new SqliteParameter("@id_tablero", tarea.IdTablero));
+            command.Parameters.Add(new SqliteParameter("@nombre", tarea.Nombre));
+            command.Parameters.Add(new SqliteParameter("@descripcion", tarea.Descripcion));
+            command.Parameters.Add(new SqliteParameter("@estado", tarea.Estado));
+            command.Parameters.Add(new SqliteParameter("@color", tarea.Color));
+            command.Parameters.Add(new SqliteParameter("@id_usuario_asignado", tarea.IdUsuarioAsignado));
+            command.ExecuteNonQuery();
+            connection.Close();
+        }
+    }
 }
