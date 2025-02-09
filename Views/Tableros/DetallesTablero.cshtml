@@ -119,9 +119,6 @@
             <p><strong>ID:</strong> @Model.Tablero.Id | <strong> ID Propietario:
                     @Model.Tablero.IdUsuarioPropietario</strong></p>
             <p>Descripcion: @Model.Tablero.Descripcion</p>
-
-
-
         </div>
     </div>
 </section>
@@ -132,7 +129,7 @@
         <button class="btn btn-primary my-3" data-bs-toggle="modal" data-bs-target="#modalAgregarTarea">
             Agregar tarea
         </button>
-
+        <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tarea.IdTablero">
         <div class="kanban-container">
             @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)))
             {
@@ -182,9 +179,6 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
-
-                        <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tablero.Id">
-
                         <div class="mb-3">
                             <label for="Nombre" class="form-label">Nombre de la tarea</label>
                             <input type="text" class="form-control" id="Nombre" name="Nombre" required>
@@ -268,35 +262,33 @@
                     </div>
                     <div class="modal-body">
                         <form id="formModificarTarea">
-                            <input type="hidden" name="Id" id="Id" value="@Model.Tarea.Id">
-                            <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tarea.IdTablero">
-                            <input type="hidden" name="IdUsuarioAsignado" id="IdUsuarioAsignado" value="@Model.Tarea.IdUsuarioAsignado">
+                            <input type="hidden" name="Id" id="IdTareaModificar" value="@Model.Tarea.Id">
+                            <input type="hidden" name="IdUsuarioAsignado" id="IdUsuarioAsignadoModificar" value="@Model.Tarea.IdUsuarioAsignado">
 
                             <div class="mb-3">
                                 <label for="Nombre" class="form-label">Nombre de la tarea</label>
-                                <textarea type="text" class="form-control" id="Nombre" name="Nombre"
+                                <textarea type="text" class="form-control" id="NombreTareaModificar" name="Nombre"
                                     required>@Model.Tarea.Nombre</textarea>
                             </div>
 
                             <div class="mb-3">
                                 <label for="Descripcion" class="form-label">Descripción</label>
-                                <textarea type="text" class="form-control" id="Descripcion" name="Descripcion"
+                                <textarea type="text" class="form-control" id="DescripcionTareaModificar" name="Descripcion"
                                     required>@Model.Tarea.Descripcion</textarea>
                             </div>
 
                             <div class="mb-3">
                                 <label for="Color" class="form-label">Color</label>
-                                <textarea class="form-control" id="Color" name="Color"
+                                <textarea class="form-control" id="ColorTareaModificar" name="Color"
                                     required>@Model.Tarea.Color</textarea>
                             </div>
 
                             <div class="mb-3">
                                 <label for="Estado" class="form-label">Estado</label>
-                                <select class="form-select" id="Estado" name="Estado" required>
+                                <select class="form-select" id="EstadoTareaModificar" name="Estado" required>
                                     @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)).Cast<EstadoTarea>())
                                     {
                                         <option value="@estado">@estado</option>
-
                                     }
                                 </select>
                             </div>
@@ -427,13 +419,13 @@
 
     function modificarTarea() {
         let tarea = {
-            Id: document.getElementById("Id").value,
-            Nombre: document.getElementById("Nombre").value,
+            Id: document.getElementById("IdTareaModificar").value,
+            Nombre: document.getElementById("NombreTareaModificar").value,
             IdTablero: document.getElementById("IdTablero").value,
-            Descripcion: document.getElementById("Descripcion").value,
-            Estado: document.getElementById("Estado").value,
-            Color: document.getElementById("Color").value,
-            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignado").value,
+            Descripcion: document.getElementById("DescripcionTareaModificar").value,
+            Estado: document.getElementById("EstadoTareaModificar").value,
+            Color: document.getElementById("ColorTareaModificar").value,
+            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignadoModificar").value,
 
         };
 

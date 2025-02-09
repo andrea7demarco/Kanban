@@ -188,7 +188,14 @@ public Tarea BuscarTareaPorID(int id)
     {
         using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
         {
-            string query = "UPDATE Tarea SET nombre = @nombre, estado = @estado, descripcion = @descripcion, color = @color, id_usuario_asignado WHERE id = @id";
+            string query = @"UPDATE Tarea 
+                SET 
+                    nombre = @nombre, 
+                    estado = @estado, 
+                    descripcion = @descripcion, 
+                    color = @color, 
+                    id_usuario_asignado = @id_usuario_asignado
+                WHERE id = @id";
             connection.Open();
 
             var command = new SqliteCommand(query, connection);

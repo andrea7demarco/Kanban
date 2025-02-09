@@ -101,7 +101,7 @@ public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
 
     [HttpPut]
     [Route("ModificarTarea")]
-    public IActionResult ModificarTarea([FromForm] Tarea tarea)
+    public IActionResult ModificarTarea([FromBody] Tarea tarea)
     {
       try
       {
@@ -119,7 +119,7 @@ public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
 
         _tareasRepository.ModificarTarea(entidad.Id, entidad);
 
-        return RedirectToAction("Index");
+        return NoContent();
       }
       catch (Exception ex)
       {
