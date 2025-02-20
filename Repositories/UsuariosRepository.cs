@@ -67,37 +67,36 @@ public class UsuariosRepository : IUsuariosRepository
         return lista_usuarios;
     }
 
-public void Delete(int id_buscado)
-{
-    using (var connection = new SqliteConnection(_cadenaDeConexion))
+    public void Delete(int id_buscado)
     {
-        connection.Open();
-
-        string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_usuario = @id_buscado";
-        using (var checkCommand = new SqliteCommand(checkQuery, connection))
+        using (var connection = new SqliteConnection(_cadenaDeConexion))
         {
-            checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-            int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
+            connection.Open();
 
-            if (tareasCount > 0)
+            string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_usuario = @id_buscado";
+            using (var checkCommand = new SqliteCommand(checkQuery, connection))
             {
-                Console.WriteLine("No se puede eliminar el usuario porque tiene tareas asociadas.");
-                return;
+                checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+                int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
+
+                if (tareasCount > 0)
+                {
+                    Console.WriteLine("No se puede eliminar el usuario porque tiene tareas asociadas.");
+                    return;
+                }
             }
-        }
 
-        string deleteQuery = "DELETE FROM Usuario WHERE id = @id_buscado";
-        using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
-        {
-            deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-            var rowsAffected = deleteCommand.ExecuteNonQuery();
-            Console.WriteLine($"Filas afectadas: {rowsAffected}");
-        }
+            string deleteQuery = "DELETE FROM Usuario WHERE id = @id_buscado";
+            using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
+            {
+                deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+                var rowsAffected = deleteCommand.ExecuteNonQuery();
+                Console.WriteLine($"Filas afectadas: {rowsAffected}");
+            }
 
-        connection.Close();
+            connection.Close();
+        }
     }
-}
-
 
     public Usuario BuscaUsuarioPorID(int id)
     {
@@ -143,10 +142,35 @@ public void Delete(int id_buscado)
         }
     }
 
+    public Usuario ObtenerUsuario(string userName, string password)
+    {
+        using (var connection = new SqliteConnection(_cadenaDeConexion))
+        {
+            connection.Open();
+            var command = connection.CreateCommand();
+            command.CommandText = @"SELECT * 
+                                    FROM Usuario
+                                    WHERE nombre_de_usuario = @username AND password = @password";
+            
+            
+            command.Parameters.AddWithValue("@username", userName);
+            command.Parameters.AddWithValue("@password", password);
 
+            using (var reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    return new Usuario
+                    {
+                        Id = Convert.ToInt32(reader["id"]),
+                        NombreDeUsuario = reader["nombre_de_usuario"].ToString(),
+                        Password = reader["password"].ToString(),
+                        Rol = (RolUsuario)Convert.ToInt32(reader["rolusuario"])
+                    };
+                }
+            }
+        }
 
-
-
-
-
+        return null;
+    }
 }

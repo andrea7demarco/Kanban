@@ -1,9 +1,6 @@
 @using Models;
-@model Models.Tablero
+@model ViewModels.ModificarTableroViewModel;
 
-@{
-    ViewData["Title"] = "Modificar";
-}
 
 <!DOCTYPE html>
 <html lang="es">
@@ -17,27 +14,35 @@
 
 <body>
     <main>
-        <h2 class="text-center">Agregar Tablero</h2>
+        <h2 class="text-center">Editar Tablero</h2>
         <section class="shadow p-3 mb-5 bg-body-tertiary rounded">
             <form asp-controller="tableros" asp-action="ModificarTablero" method="post" class="w-50 mx-auto">
                 <div class="=mb-3">
-                <input asp-for="Id" type="hidden">
+                    <input asp-for="Id" type="hidden">
                 </div>
+                 <div class="mb-3">
+                    <label for="IdUsuarioPropietario" class="form-label">Nombre del propietario</label>
+                    <select asp-for="IdUsuarioPropietario" class="form-select" required>
+                        <option value="">Seleccione un usuario</option>
+                        @foreach (var usuario in Model.Usuarios)
+                        {
+                            <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
+                        }
+                    </select>
+                </div>
+
                 <div class="mb-3">
-                    <label for="IdUsuarioPropietario" class="form-label" >ID Propietario</label>
-                    <input asp-for="IdUsuarioPropietario" type="number" class="form-control" id="IdUsuarioPropietario" required>
+                    <label for="Nombre" class="form-label">Nombre del tablero</label>
+                    <input asp-for="Nombre" type="text" class="form-control" required>
                 </div>
-                <div class="mb-3">
-                    <label for="Nombre" class="form-label">Nombre</label>
-                    <input asp-for="Nombre" type="text" class="form-control" id="Nombre" required>
-                </div>
+
                 <div class="mb-3">
                     <label for="Descripcion" class="form-label">Descripción</label>
-                    <input asp-for="Descripcion" type="text" class="form-control" id="Nombre" required>
+                    <input asp-for="Descripcion" type="text" class="form-control" required>
                 </div>
 
                 <div class="text-center">
-                    <button type="submit" class="btn btn-primary">Modificar</button>
+                    <button type="submit" class="btn btn-primary">Editar</button>
                 </div>
 
             </form>
@@ -46,3 +51,5 @@
 </body>
 
 </html>
+
+@section Scripts{<partial name="_ValidationScriptsPartial"/>}

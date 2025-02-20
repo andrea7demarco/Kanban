@@ -1,13 +1,17 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Models;
-using ViewModels; // Add this line to include the namespace for AsignarTareaViewModel
+using proyecto.Controllers;
+using ViewModels;
+using ViewModelsTareas;  
 
 
 namespace mvc.Controllers
 {
   [ApiController]
-  [Route("Tareas")]
-  public class TareasController : Controller
+  [Authorize]
+  [Route("[controller]")]
+  public class TareasController : BaseController
   {
     // Referencia al repositorio
     private readonly ITareasRepository _tareasRepository;
@@ -34,7 +38,7 @@ namespace mvc.Controllers
       }
     }
 
-    [HttpPost]
+/*    [HttpPost]
     [Route("GuardarTarea")]
     public IActionResult GuardarTarea([FromBody] Tarea nuevaTarea)
     {
@@ -45,11 +49,45 @@ namespace mvc.Controllers
       }
       return View();
     }
+*/
+[HttpPost]
+[Route("GuardarTarea")]
+public IActionResult GuardarTarea([FromBody] AltaTareaViewModel tarea_vm)
+{
+    if (!ModelState.IsValid)
+    {
+        // Si el ViewModel no es válido, devuelve los errores de validación
+        return BadRequest(ModelState);
+    }
+
+    try
+    {
+        var nuevaTarea = new Tarea
+        {
+            Nombre = tarea_vm.Nombre,
+            Descripcion = tarea_vm.Descripcion,
+            IdTablero = tarea_vm.IdTablero,
+            Estado = tarea_vm.Estado,
+            Color = tarea_vm.Color,
+            IdUsuarioAsignado = tarea_vm.IdUsuarioAsignado
+        };
+
+        _tareasRepository.CrearTarea(nuevaTarea);
+
+        // Devuelve una respuesta JSON con el ID de la nueva tarea
+        return Ok(new { id = nuevaTarea.Id });
+    }
+    catch (Exception ex)
+    {
+        // Maneja errores internos del servidor
+        return StatusCode(500, new { error = "Error interno al guardar la tarea: " + ex.Message });
+    }
+}
 
 /*[HttpPut("AsignarUsuario")]
 public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
 {
-    try
+    try5
     {
         if (request == null || request.IdTarea == 0)
         {
@@ -96,10 +134,13 @@ public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
         return BadRequest(new { message = "Error al asignar la tarea: " + ex.Message });
     }
 }
+
+
+
  
 
 
-    [HttpPut]
+ /*   [HttpPut]
     [Route("ModificarTarea")]
     public IActionResult ModificarTarea([FromBody] Tarea tarea)
     {
@@ -126,34 +167,53 @@ public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
         return StatusCode(500, $"Error interno: {ex.Message}");
       }
     }
+*/
 
-    /*    [HttpGet]
+    [HttpPut]
+[Route("ModificarTarea")]
+public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
+{
+    if (!ModelState.IsValid)
+    {
+        TempData["Error"] = "Datos inválidos.";
+        return RedirectToAction("Index"); // Redirige a Index del controlador Home
+    }
+
+    try
+    {
+        var tarea = new Tarea(tareaVm);
+        _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
+
+        return RedirectToAction("Index");
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Error interno: {ex.Message}");
+    }
+}
+
+[HttpGet]
         [Route("Modificar/{id}")]
         public IActionResult Modificar(int id)
         {
-          var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
-          if (usuario == null)
+          var tarea = _tareasRepository.BuscarTareaPorID(id);
+          if (tarea == null)
           {
-            return NotFound("Usuario no encontrado");
+            return NotFound("Tarea no encontrada.");
           }
-          return View(usuario);
+
+          var tarea_vm = new ModificarTareaViewModel(tarea)
+          {
+            Nombre = tarea.Nombre,
+            Descripcion = tarea.Descripcion,
+            Color = tarea.Color,
+            Estado = tarea.Estado,
+            IdUsuarioAsignado = tarea.IdUsuarioAsignado
+          };
+          return View(tarea_vm);
         }
 
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-          return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-
-
-
-
-
-
-
-
-    */
   }
 
 }

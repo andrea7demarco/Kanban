@@ -7,4 +7,5 @@ public interface ITablerosRepository
     Tablero BuscaTableroPorID(int id);
     void ModificarTablero(int id, Tablero tablero);
     List<Tablero> GetTablerosPorUsuario(int idUsuario);
+    List<Tablero> GetTablerosPorRol(int idUsuario, string rol);
 }

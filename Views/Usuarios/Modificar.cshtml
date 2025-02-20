@@ -1,10 +1,11 @@
 @using Models;
-@model Models.Usuario;
-
-@{
-    ViewData["Title"] = "Modificar";
+@model ViewModelsUsuarios.ModificarUsuarioViewModel;
+@if (ViewBag.ErrorMessage != null)
+{
+        <div class="error-message">
+            <p>@ViewBag.ErrorMessage</p>
+        </div>
 }
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -25,11 +26,11 @@
                 </div>
                 <div class="mb-3">
                     <label for="Nombre" class="form-label">Nombre</label>
-                    <input asp-for="NombreDeUsuario" type="text" class="form-control" id="Nombre" required />
+                    <input asp-for="NombreDeUsuario" type="text" class="form-control" id="Nombre" minlength="3" required />
                 </div>
                 <div class="mb-3">
                     <label for="Password" class="form-label">Contraseña</label>
-                    <input asp-for="Password" type="Password" class="form-control" id="Password" required />
+                    <input asp-for="Password" type="Password" class="form-control" id="Password" minlength="8" maxlength="50" required />
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Rol</label>
@@ -51,3 +52,4 @@
 </body>
 
 </html>
+@section Scripts{<partial name="_ValidationScriptsPartial"/>}

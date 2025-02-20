@@ -1,9 +1,12 @@
 @using Models;
-@model Models.Usuario
-
-@{
-    ViewData["Title"] = "Agregar";
+@model ViewModelsUsuarios.AltaUsuarioViewModel;
+@if (ViewBag.ErrorMessage != null)
+{
+        <div class="error-message">
+            <p>@ViewBag.ErrorMessage</p>
+        </div>
 }
+
 
 <!DOCTYPE html>
 <html lang="es">
@@ -53,3 +56,4 @@
 </body>
 
 </html>
+@section Scripts{<partial name="_ValidationScriptsPartial"/>}

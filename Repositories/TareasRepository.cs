@@ -22,6 +22,7 @@ public Tarea CrearTarea(Tarea tarea)
         conexion.Open();
         using (SqliteCommand command = new SqliteCommand(query, conexion))
         {
+            command.Parameters.Add(new SqliteParameter("@id", tarea.Id));
             command.Parameters.Add(new SqliteParameter("@id_tablero", tarea.IdTablero));
             command.Parameters.Add(new SqliteParameter("@nombre", tarea.Nombre));
             command.Parameters.Add(new SqliteParameter("@estado", (int)tarea.Estado));

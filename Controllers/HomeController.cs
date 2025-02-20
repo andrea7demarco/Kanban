@@ -1,10 +1,12 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using proyecto.Models;
+using System.Diagnostics;
 
 namespace proyecto.Controllers;
 
-public class HomeController : Controller
+[Authorize]
+public class HomeController : BaseController
 {
     private readonly ILogger<HomeController> _logger;
 
@@ -18,6 +20,7 @@ public class HomeController : Controller
         return View();
     }
 
+    [Authorize(Roles = "Administrador")] 
     public IActionResult Privacy()
     {
         return View();

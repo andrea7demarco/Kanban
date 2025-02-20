@@ -1,17 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
 using System.Diagnostics;
-using System.Net.Cache;
-using Microsoft.Extensions.Logging;
 using proyecto.Models;
+using proyecto.Controllers;
+using ViewModelsUsuarios;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace mvc.Controllers
 {
+  [Authorize]
   [ApiController]
-  [Route("Usuarios")]
-  public class UsuariosController : Controller
+  [Route("[controller]")]
+  public class UsuariosController : BaseController
   {
-    // Referencia al repositorio
     private readonly IUsuariosRepository _usuariosRepository;
     private readonly ILogger<UsuariosController> _logger;
 
@@ -22,27 +24,19 @@ namespace mvc.Controllers
     }
 
     [HttpGet]
-    [Route("")]
     public IActionResult Index()
     {
       var usuarios = _usuariosRepository.GetUsuarios();
       return View(usuarios);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     [Route("Agregar")]
     public IActionResult Agregar()
     {
       return View();
     }
-
-    [HttpGet]
-    [Route("Privacy")]
-    public IActionResult Privacy()
-    {
-      return View();
-    }
-
     [HttpGet]
     [Route("Modificar/{id}")]
     public IActionResult Modificar(int id)
@@ -52,9 +46,16 @@ namespace mvc.Controllers
       {
         return NotFound("Usuario no encontrado");
       }
-      return View(usuario);
-    }
+      var usuario_vm = new ModificarUsuarioViewModel(usuario)
+      {
+        Id = usuario.Id,
+        NombreDeUsuario = usuario.NombreDeUsuario,
+        Password = usuario.Password,
+        Rol = usuario.Rol
 
+      };
+      return View(usuario_vm);
+    }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
@@ -64,16 +65,26 @@ namespace mvc.Controllers
 
     [HttpPost]
     [Route("GuardarUsuario")]
-    public IActionResult GuardarUsuario([FromForm] Usuario usuario)
+    public IActionResult GuardarUsuario([FromForm] AltaUsuarioViewModel usuario_vm)
     {
+      if (!ModelState.IsValid)
+      {
+        return RedirectToAction("Agregar");
+      }
+      Usuario usuario = new Usuario
+      {
+        NombreDeUsuario = usuario_vm.NombreDeUsuario,
+        Password = usuario_vm.Password,
+        Rol = usuario_vm.Rol
+      };
       _usuariosRepository.CrearUsuario(usuario);
       return RedirectToAction("Index");
     }
-
+    
+    [Authorize(Roles = "Administrador")]
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
-      Console.WriteLine($"ID recibido: {id}"); // Asegúrate de que este log aparece
       try
       {
         _usuariosRepository.Delete(id);
@@ -81,36 +92,24 @@ namespace mvc.Controllers
       }
       catch (Exception ex)
       {
-        Console.WriteLine($"Error: {ex.Message}");
         return StatusCode(500, "No se pudo eliminar el usuario");
       }
     }
 
     [HttpPost]
-    public IActionResult ModificarUsuario([FromForm] Usuario usuario)
+    public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuario_vm)
     {
-      try
+      if (!ModelState.IsValid)
       {
-
-        if (!ModelState.IsValid)
-          return BadRequest("Datos inválidos.");
-        Usuario entidad = _usuariosRepository.BuscaUsuarioPorID(usuario.Id);
-        if (entidad == null)
-          return NotFound("Usuario no encontrado.");
-        entidad.NombreDeUsuario = usuario.NombreDeUsuario;
-        entidad.Password = usuario.Password;
-        entidad.Rol = usuario.Rol;
-        _usuariosRepository.ModificarUsuario(entidad.Id, entidad);
-
-        return RedirectToAction("Index");
+        // Si el modelo no es válido, devolvemos la misma vista para mostrar los errores.
+        return View(usuario_vm); // Devolver la misma vista con los errores de validación
       }
-      catch (Exception ex)
-      {
-        return StatusCode(500, $"Error interno: {ex.Message}");
-      }
+
+      var usuariovm = new Usuario(usuario_vm);
+      _usuariosRepository.ModificarUsuario(usuario_vm.Id, usuariovm);
+
+      // Si todo está bien, redirigir a la acción Index
+      return RedirectToAction("Index");
     }
   }
-
-
-
 }

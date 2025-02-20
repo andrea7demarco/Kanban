@@ -2,6 +2,7 @@
     ViewData["Title"] = "Tableros";
 }
 @using Models;
+@using System.Security.Claims
 @model List<Models.Tablero>;
 
 <!DOCTYPE html>
@@ -61,45 +62,60 @@
             <table class="table table-bordered text-center table-hover shadow-sm p-3 mb-5 bg-body-tertiary rounded">
                 <thead>
                     <tr>
-                        <th scope="col">Editar</th>
+
                         <th scope="col">ID</th>
                         <th scope="col">ID del usuario</th>
                         <th scope="col">Nombre</th>
                         <th scope="col">Descripción</th>
-                        <th scope="col">Eliminar</th>
-                        <th scope="col">Ver tablero</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (Tablero tablero in Model)
                     {
                         <tr>
-                            <td>
-                                <button type="button" class="btn btn-primary"
-                                    onclick="location.href='@Url.Action("Modificar", "Tableros", new {id = tablero.Id})'"><img
-                                        src="http://localhost:5062/img/modificar1.png" class="img-fluid icono"
-                                        alt="Editar"></button>
 
-                            </td>
                             <td>@tablero.Id</td>
                             <td>@tablero.IdUsuarioPropietario</td>
                             <td>@tablero.Nombre</td>
                             <td>@tablero.Descripcion</td>
                             <td>
+                                @{
+                                                                    
+                                var userId = User.FindFirstValue("UserId");
+                                int idUsuario = int.Parse(userId);
+                                }
+                                @if(tablero.IdUsuarioPropietario == idUsuario && User.IsInRole("Operador") || User.IsInRole("Administrador"))
+                                {
                                                                 <button type="button" class="btn btn-danger"
                                     onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Tableros", new {id = tablero.Id})'">
                                     <img src="http://localhost:5062/img/borrar2.png" class="img-fluid icono" alt="Eliminar">
                                 </button>
+                                                                    <button type="button" class="btn btn-primary"
+                                        onclick="
+                                <button type="button" class="btn btn-primary"
+                                    onclick="location.href='@Url.Action("Modificar", "Tableros", new {id = tablero.Id})'"><img
+                                        src="http://localhost:5062/img/modificar1.png" class="img-fluid icono"
+                                        alt="Editar"></button>
+                                    
+                                                                        
+                                } 
+
+                                <button type="button" class="btn btn-secondary"
+                                    onclick="location.href='@Url.Action("DetallesTablero", "Tableros", new {id = tablero.Id})'">
+                                    <img
+                                        src="http://localhost:5062/img/ojo2.svg" class="img-fluid icono"
+                                        alt="Editar">
+
+                                </button>
+                                                                        
+
+                
 
                             </td>
-                            <td>
-                                <button type="button" class="btn btn-danger"
-                                    onclick="location.href='@Url.Action("DetallesTablero", "Tableros", new {id = tablero.Id})'">
-                                    <p>Ver tablero</p>
-                                </button>
-                            </td>
                         </tr>
-                    }
+                        } 
+                        
                 </tbody>
             </table>
         </section>

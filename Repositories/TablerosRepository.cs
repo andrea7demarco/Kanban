@@ -169,4 +169,71 @@ public void Delete(int id_buscado)
 
         return lista_tableros;
     }
+
+
+// ADMIN = trae todos los tableros
+//OPERADOR = trae los tableros donde es propietario y donde tiene tareas asignadas
+
+public List<Tablero> GetTablerosPorRol(int idUsuario, string rolUsuario)
+{
+    List<Tablero> lista_tableros = new List<Tablero>();
+
+    // Convertir el rol de cadena a número
+    int rol;
+    if (rolUsuario == "Administrador")
+    {
+        rol = 1; // Administrador
+    }
+    else
+    {
+        rol = 2; // Operador
+    }
+
+    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+    {
+        string query = @"
+            SELECT DISTINCT tb.id AS id_tablero, 
+                tb.nombre, 
+                tb.descripcion, 
+                tb.id_usuario_propietario, 
+                u.nombre_de_usuario
+            FROM Tablero tb
+            INNER JOIN Usuario u ON tb.id_usuario_propietario = u.id
+            LEFT JOIN Tarea t ON tb.id = t.id_tablero
+            WHERE 
+                -- Si el usuario es Administrador, traer todos los tableros
+                (@rol = 1)
+                OR 
+                -- Si el usuario es Operador, traer los tableros donde es propietario
+                -- o tiene tareas asignadas
+                (@rol = 2 AND 
+                    (tb.id_usuario_propietario = @IdUsuario OR t.id_usuario_asignado = @IdUsuario));
+        ";
+
+        SqliteCommand command = new SqliteCommand(query, conexion);
+        command.Parameters.AddWithValue("@IdUsuario", idUsuario); // ID del usuario
+        command.Parameters.AddWithValue("@rol", rol); // Rol del usuario (1 o 2)
+
+        conexion.Open();
+
+        SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            Tablero tablero = new Tablero
+            {
+                Id = Convert.ToInt32(reader["id_tablero"]),
+                Nombre = reader["nombre"].ToString(),
+                Descripcion = reader["descripcion"].ToString(),
+                IdUsuarioPropietario = Convert.ToInt32(reader["id_usuario_propietario"]),
+            };
+            lista_tableros.Add(tablero);
+        }
+
+        conexion.Close();
+    }
+
+    return lista_tableros;
+}
+
+
 }
