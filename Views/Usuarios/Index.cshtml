@@ -12,57 +12,143 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de USUARIOS</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos generales */
+        body {
+            background-color: #f4f4f4;
+            font-family: 'Poppins', sans-serif;
+            color: #015249; /* Verde oscuro */
+        }
+
+        /* Sección de título y botón */
+        .boton-agregar {
+            margin-top: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .boton-agregar h2 {
+            font-weight: 600;
+            color: #57BC90; /* Verde claro */
+        }
+        .btn-agregar {
+            background-color: #57BC90; /* Verde claro */
+            color: white;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: 0.3s;
+            padding: 12px 30px;
+            border: none;
+        }
+        .btn-agregar:hover {
+            background-color: #015249; /* Verde oscuro */
+        }
+
+        /* Tabla */
+        .tabla {
+            width: 90%;
+            margin: auto;
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        thead {
+            background-color: #77C9D4; /* Celeste */
+            color: white;
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+        }
+        tbody tr:hover {
+            background-color: rgba(119, 201, 212, 0.2); /* Efecto hover en filas */
+        }
+
+        /* Botones de acción */
+        .btn-icono {
+            background-color: white;
+            border: none;
+            border-radius: 50%;
+            padding: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .btn-icono:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-editar {
+            color: #015249; /* Verde oscuro */
+        }
+        .btn-eliminar {
+            color: #dc3545; /* Rojo */
+        }
+
+        /* Íconos */
+        .icono {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Estilo del contenedor */
+        .container-custom {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+    </style>
 </head>
 
 <body>
-    <main>
-        <style>
-            .icono {
-                width: 24px;
-                height: 24px;
-
+    <main class="container-custom">
+        <section class="boton-agregar">
+            <h2>Lista de usuarios</h2>
+            @if(User.IsInRole("Administrador"))
+            {
+            <button type="button" class="btn btn-agregar"
+                onclick="location.href='@Url.Action("Agregar", "Usuarios")'">+ Agregar usuario
+            </button>
             }
-        </style>
-        <section class="boton-agregar text-center">
-            <h2 class="text-center">Lista de usuarios</h2>
-            <button type="button" class="btn btn-outline-success"
-                onclick="location.href='@Url.Action("Agregar", "Usuarios")'">+ Agregar usuario</button>
         </section>
-        <p></p>
 
         <section class="tabla">
-            <table class="table table-bordered text-center table-hover shadow-sm p-3 mb-5 bg-body-tertiary rounded">
+            <table class="table table-bordered text-center table-hover bg-white">
                 <thead>
                     <tr>
-                        <th scope="col">Editar</th>
-                        <th scope="col">ID</th>
                         <th scope="col">Nombre</th>
-                        <th scope="col">Constraseña</th>
                         <th scope="col">Rol</th>
+                        @if(User.IsInRole("Administrador"))
+                        {
+                        <th scope="col">Editar</th>
                         <th scope="col">Eliminar</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (Usuario usuario in Model)
                     {
                         <tr>
-                            <td>
-                                <button type="button" class="btn btn-primary"
-                                    onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = usuario.Id})'"><img
-                                        src="http://localhost:5062/img/modificar1.png" class="img-fluid icono"
-                                        alt="Editar"></button>
-
-                            </td>
-                            <td>@usuario.Id</td>
                             <td>@usuario.NombreDeUsuario</td>
-                            <td>@usuario.Password</td>
                             <td>@usuario.Rol</td>
+                            @if(User.IsInRole("Administrador"))
+                            {
                             <td>
-                                <button type="button" class="btn btn-danger"
+                                <button type="button" class="btn-icono btn-editar"
+                                    onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = usuario.Id})'">
+                                    <img src="http://localhost:5062/img/modificar1.png" class="img-fluid icono" alt="Editar">
+                                </button>
+                            </td>
+
+                            <td>
+                                <button type="button" class="btn-icono btn-eliminar"
                                     onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Usuarios", new {id = usuario.Id})'">
                                     <img src="http://localhost:5062/img/borrar2.png" class="img-fluid icono" alt="Eliminar">
                                 </button>
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>

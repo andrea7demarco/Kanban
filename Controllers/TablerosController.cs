@@ -26,58 +26,95 @@ namespace mvc.Controllers
       _usuariosRepository = usuariosRepository;
     }
 
-   [HttpGet]
+    [HttpGet]
     public IActionResult Index()
     {
-        
-        var userId = User.FindFirstValue("UserId");
-        var userRole = User.FindFirstValue(ClaimTypes.Role);
 
-        if (string.IsNullOrEmpty(userId))
-        {
-            _logger.LogWarning("Intento de acceso no autorizado a Tableros.");
-            return RedirectToAction("Index", "Login");
-        }
+      var userId = User.FindFirstValue("UserId");
+      var userRole = User.FindFirstValue(ClaimTypes.Role);
 
-        int idUsuario = int.Parse(userId);
+      if (string.IsNullOrEmpty(userId))
+      {
+        _logger.LogWarning("Intento de acceso no autorizado a Tableros. Usuario no autenticado.");
+        return RedirectToAction("Index", "Login");
+      }
 
-        _logger.LogInformation("El usuario accedió a la lista de tableros.");
+      int idUsuario = int.Parse(userId);
 
-        var tableros = _tablerosRepository.GetTablerosPorRol(idUsuario, userRole);
+      _logger.LogInformation($"Usuario con ID {idUsuario} y rol {userRole} accedió a la lista de tableros.");
+
+      var tableros = _tablerosRepository.GetTablerosPorRol(idUsuario, userRole);
+
+      if (tableros == null || !tableros.Any())
+      {
+        _logger.LogInformation($"No se encontraron tableros para el usuario con ID {idUsuario} y rol {userRole}.");
+      }
+
       return View(tableros);
+
     }
 
     [HttpGet]
     [Route("Agregar")]
     public IActionResult Agregar()
     {
-      var usuarios = _usuariosRepository.GetUsuarios();
-      var viewModel = new ViewModels.AltaTableroViewModel
+      _logger.LogInformation("Iniciando el método Agregar en el controlador de Tableros.");
+
+      try
       {
-        Usuarios = usuarios,
-      };
-      return View(viewModel);
+        var usuarios = _usuariosRepository.GetUsuarios();
+        _logger.LogInformation("Se obtuvieron {Count} usuarios del repositorio.", usuarios.Count());
+
+        var viewModel = new ViewModels.AltaTableroViewModel
+        {
+          Usuarios = usuarios,
+        };
+
+        return View(viewModel);
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "Ocurrió un error al intentar obtener la lista de usuarios en Agregar.");
+        return StatusCode(500, "Ocurrió un error interno.");
+      }
     }
+
 
     [HttpGet]
     [Route("DetallesTablero/{id}")]
     public IActionResult DetallesTablero(int id)
     {
+      _logger.LogInformation("Iniciando DetallesTablero para el ID {Id}.", id);
 
-      var tablero = _tablerosRepository.BuscaTableroPorID(id);
-      if (tablero == null)
+      try
       {
-        return RedirectToAction("Index");
+        var tablero = _tablerosRepository.BuscaTableroPorID(id);
+        if (tablero == null)
+        {
+          _logger.LogWarning("No se encontró un tablero con el ID {Id}. Redirigiendo a Index.", id);
+          return RedirectToAction("Index");
+        }
+
+        var tareas = _tareasRepository.GetTareas(id);
+        var usuarios = _usuariosRepository.GetUsuarios();
+
+        _logger.LogInformation("Tablero encontrado: {TableroNombre} con {TareasCount} tareas y {UsuariosCount} usuarios.",
+            tablero.Nombre, tareas.Count(), usuarios.Count());
+
+        var viewModel = new ViewModels.TableroViewModel
+        {
+          Tablero = tablero,
+          Tareas = tareas,
+          Usuarios = usuarios,
+        };
+
+        return View(viewModel);
       }
-      var tareas = _tareasRepository.GetTareas(id);
-      var usuarios = _usuariosRepository.GetUsuarios();
-      var viewModel = new ViewModels.TableroViewModel
+      catch (Exception ex)
       {
-        Tablero = tablero,
-        Tareas = tareas,
-        Usuarios = usuarios,
-      };
-      return View(viewModel);
+        _logger.LogError(ex, "Ocurrió un error en DetallesTablero para el ID {Id}.", id);
+        return StatusCode(500, "Ocurrió un error interno.");
+      }
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -90,111 +127,156 @@ namespace mvc.Controllers
     [Route("GuardarTablero")]
     public IActionResult GuardarTablero([FromForm] AltaTableroViewModel tablero_vm)
     {
+      _logger.LogInformation("Intentando guardar un nuevo tablero para el usuario {IdUsuario}.", tablero_vm.IdUsuarioPropietario);
 
-      var usuarioExiste = _usuariosRepository.BuscaUsuarioPorID(tablero_vm.IdUsuarioPropietario);
-
-      if (!ModelState.IsValid)
-      {
-        return RedirectToAction("Index");
-      }
-      Tablero tablero = new Tablero
-      {
-        IdUsuarioPropietario = tablero_vm.IdUsuarioPropietario,
-        Nombre = tablero_vm.Nombre,
-        Descripcion= tablero_vm.Descripcion,
-      };
-      _tablerosRepository.CrearTablero(tablero);
-      return RedirectToAction("Index");
-    }
-
-    [Route("Eliminar/{id}")]
-    public IActionResult Eliminar(int id)
-    {
-      Console.WriteLine($"ID recibido: {id}");
       try
       {
-        _tablerosRepository.Delete(id);
+        if (!ModelState.IsValid)
+        {
+          _logger.LogWarning("El modelo recibido para GuardarTablero no es válido.");
+          return RedirectToAction("Index");
+        }
+
+        var usuarioExiste = _usuariosRepository.BuscaUsuarioPorID(tablero_vm.IdUsuarioPropietario);
+        if (usuarioExiste == null)
+        {
+          _logger.LogWarning("El usuario con ID {IdUsuario} no existe. No se puede crear el tablero.", tablero_vm.IdUsuarioPropietario);
+          return RedirectToAction("Index");
+        }
+
+        Tablero tablero = new Tablero
+        {
+          IdUsuarioPropietario = tablero_vm.IdUsuarioPropietario,
+          Nombre = tablero_vm.Nombre,
+          Descripcion = tablero_vm.Descripcion,
+        };
+
+        _tablerosRepository.CrearTablero(tablero);
+        _logger.LogInformation("Tablero '{NombreTablero}' creado exitosamente con ID {IdUsuario}.", tablero.Nombre, tablero.IdUsuarioPropietario);
+
         return RedirectToAction("Index");
       }
       catch (Exception ex)
       {
-        Console.WriteLine($"Error: {ex.Message}");
-        return StatusCode(500, "No se pudo eliminar el usuario");
+        _logger.LogError(ex, "Ocurrió un error al intentar guardar el tablero para el usuario {IdUsuario}.", tablero_vm.IdUsuarioPropietario);
+        return StatusCode(500, "Ocurrió un error interno.");
       }
     }
+
+
+    [Route("Eliminar/{id}")]
+    public IActionResult Eliminar(int id)
+    {
+      _logger.LogInformation("Solicitud para eliminar el tablero con ID {TableroId} recibida.", id);
+
+      try
+      {
+        var tablero = _tablerosRepository.BuscaTableroPorID(id);
+        if (tablero == null)
+        {
+          _logger.LogWarning("Intento de eliminar un tablero con ID {TableroId}, pero no se encontró en la base de datos.", id);
+          return NotFound("El tablero no existe.");
+        }
+
+        _tablerosRepository.Delete(id);
+        _logger.LogInformation("Tablero con ID {TableroId} eliminado exitosamente.", id);
+        return RedirectToAction("Index");
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "Error al intentar eliminar el tablero con ID {TableroId}.", id);
+        return StatusCode(500, "No se pudo eliminar el tablero.");
+      }
+    }
+
 
     [HttpGet]
     [Route("Modificar/{id}")]
     public IActionResult Modificar(int id)
     {
+      _logger.LogInformation("Solicitud para modificar el tablero con ID {TableroId} recibida.", id);
+
       var tablero = _tablerosRepository.BuscaTableroPorID(id);
       if (tablero == null)
       {
+        _logger.LogWarning("Intento de modificar un tablero con ID {TableroId}, pero no se encontró en la base de datos.", id);
         return NotFound("Tablero no encontrado");
       }
 
       var usuarios = _usuariosRepository.GetUsuarios();
       var tablero_vm = new ModificarTableroViewModel(tablero)
-     {
+      {
         IdUsuarioPropietario = tablero.IdUsuarioPropietario,
         Nombre = tablero.Nombre,
         Descripcion = tablero.Descripcion,
-        Usuarios = usuarios ?? new List<Usuario>() //evito q sea null
-
+        Usuarios = usuarios ?? new List<Usuario>() // Evitar null
       };
 
+      _logger.LogInformation("Tablero con ID {TableroId} cargado correctamente para su modificación.", id);
       return View(tablero_vm);
     }
 
-
-
-
-    
 
     [HttpGet]
     [Route("ListarPorTablero")]
     public IActionResult ListarPorTablero(int id)
     {
+      _logger.LogInformation("Solicitud para listar tablero con ID {TableroId} recibida.", id);
+
       var tablero = _tablerosRepository.BuscaTableroPorID(id);
 
       if (tablero == null)
       {
+        _logger.LogWarning("No se encontró un tablero con ID {TableroId}.", id);
         TempData["Error"] = "No se encontró un tablero con ese ID.";
         return RedirectToAction("Index");
       }
 
+      _logger.LogInformation("Tablero con ID {TableroId} encontrado correctamente.", id);
       return View("DetallesTablero", tablero);
     }
+
 
     [HttpGet]
     [Route("ListarPorUsuario")]
     public IActionResult ListarPorUsuario(int id)
     {
-      if (id == null)
+      _logger.LogInformation("Solicitud para listar tableros del usuario con ID {UsuarioId} recibida.", id);
+
+      if (id == 0)
       {
+        _logger.LogWarning("ID de usuario no válido (ID: {UsuarioId}). Redirigiendo a Index.", id);
         return RedirectToAction("Index");
       }
 
-      var tablero = _tablerosRepository.GetTablerosPorUsuario(id);
+      var tableros = _tablerosRepository.GetTablerosPorUsuario(id);
 
-      if (tablero == null)
+      if (tableros == null || !tableros.Any())
       {
+        _logger.LogWarning("No se encontraron tableros para el usuario con ID {UsuarioId}.", id);
         return RedirectToAction("Index");
       }
 
-      return View(tablero);
+      _logger.LogInformation("{Count} tableros encontrados para el usuario con ID {UsuarioId}.", tableros.Count(), id);
+      return View(tableros);
     }
 
     [HttpGet]
     [Route("BuscarPorUsuario")]
     public IActionResult BuscarPorUsuario(int id)
     {
+      _logger.LogInformation("Solicitud para buscar tableros del usuario con ID {UsuarioId} recibida.", id);
+
       var tableros = _tablerosRepository.GetTablerosPorUsuario(id);
+
       if (tableros == null || !tableros.Any())
       {
+        _logger.LogWarning("No se encontraron tableros para el usuario con ID {UsuarioId}.", id);
         TempData["Error"] = "No se encontraron tableros para este usuario.";
         return RedirectToAction("Index");
       }
+
+      _logger.LogInformation("{Count} tableros encontrados para el usuario con ID {UsuarioId}.", tableros.Count(), id);
       return View("Index", tableros);
     }
   }

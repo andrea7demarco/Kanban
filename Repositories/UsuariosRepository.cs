@@ -21,25 +21,38 @@ public class UsuariosRepository : IUsuariosRepository
     {
         _cadenaDeConexion = cadenaDeConexion;
     }
-    public bool CrearUsuario(Usuario usuario)
+public bool CrearUsuario(Usuario usuario)
+{
+    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
     {
-        string query = "INSERT INTO Usuario(nombre_de_usuario, password, rolusuario)" +
-        "VALUES (@nombre_de_usuario, @password, @rolusuario)";
+        conexion.Open();
 
-        int cantidad_filas = 0;
-
-        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        // Verificar si el usuario ya existe
+        string checkQuery = "SELECT COUNT(*) FROM Usuario WHERE nombre_de_usuario = @nombre_de_usuario";
+        using (SqliteCommand checkCommand = new SqliteCommand(checkQuery, conexion))
         {
-            conexion.Open();
-            SqliteCommand command = new SqliteCommand(query, conexion);
-            command.Parameters.Add(new SqliteParameter("@nombre_de_usuario", usuario.NombreDeUsuario));
-            command.Parameters.Add(new SqliteParameter("@password", usuario.Password));
-            command.Parameters.Add(new SqliteParameter("@rolusuario", usuario.Rol));
-            cantidad_filas = command.ExecuteNonQuery();
-            conexion.Close();
+            checkCommand.Parameters.AddWithValue("@nombre_de_usuario", usuario.NombreDeUsuario);
+            int count = Convert.ToInt32(checkCommand.ExecuteScalar());
+            if (count > 0)
+            {
+                return false; // Ya existe un usuario con ese nombre
+            }
         }
-        return cantidad_filas > 0;
+
+        // Insertar solo si no existe
+        string insertQuery = "INSERT INTO Usuario(nombre_de_usuario, password, rolusuario) VALUES (@nombre_de_usuario, @password, @rolusuario)";
+        using (SqliteCommand insertCommand = new SqliteCommand(insertQuery, conexion))
+        {
+            insertCommand.Parameters.AddWithValue("@nombre_de_usuario", usuario.NombreDeUsuario);
+            insertCommand.Parameters.AddWithValue("@password", usuario.Password);
+            insertCommand.Parameters.AddWithValue("@rolusuario", usuario.Rol);
+
+            int cantidad_filas = insertCommand.ExecuteNonQuery();
+            return cantidad_filas > 0;
+        }
     }
+}
+
 
     public List<Usuario> GetUsuarios()
     {
@@ -67,36 +80,46 @@ public class UsuariosRepository : IUsuariosRepository
         return lista_usuarios;
     }
 
-    public void Delete(int id_buscado)
+public bool Delete(int id_buscado)
+{
+    using (var connection = new SqliteConnection(_cadenaDeConexion))
     {
-        using (var connection = new SqliteConnection(_cadenaDeConexion))
+        connection.Open();
+
+        string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_usuario = @id_buscado";
+        using (var checkCommand = new SqliteCommand(checkQuery, connection))
         {
-            connection.Open();
+            checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+            int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
 
-            string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_usuario = @id_buscado";
-            using (var checkCommand = new SqliteCommand(checkQuery, connection))
+            if (tareasCount > 0)
             {
-                checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-                int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
-
-                if (tareasCount > 0)
-                {
-                    Console.WriteLine("No se puede eliminar el usuario porque tiene tareas asociadas.");
-                    return;
-                }
+                Console.WriteLine("No se puede eliminar el usuario porque tiene tareas asociadas.");
+                return false; // No se puede eliminar el usuario
             }
-
-            string deleteQuery = "DELETE FROM Usuario WHERE id = @id_buscado";
-            using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
-            {
-                deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-                var rowsAffected = deleteCommand.ExecuteNonQuery();
-                Console.WriteLine($"Filas afectadas: {rowsAffected}");
-            }
-
-            connection.Close();
         }
+
+        string deleteQuery = "DELETE FROM Usuario WHERE id = @id_buscado";
+        using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
+        {
+            deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+            var rowsAffected = deleteCommand.ExecuteNonQuery();
+            if (rowsAffected > 0)
+            {
+                Console.WriteLine($"Filas afectadas: {rowsAffected}");
+                return true; // Eliminación exitosa
+            }
+            else
+            {
+                Console.WriteLine("No se encontró el usuario para eliminar.");
+                return false; // No se eliminó ningún usuario
+            }
+        }
+
+        connection.Close();
     }
+}
+
 
     public Usuario BuscaUsuarioPorID(int id)
     {
@@ -123,7 +146,7 @@ public class UsuariosRepository : IUsuariosRepository
 
             }
         }
-        return usuario ?? throw new Exception("Producto no encontrado");
+        return usuario ?? throw new Exception("Usuario no encontrado");
     }
 
     public void ModificarUsuario(int id, Usuario usuario)

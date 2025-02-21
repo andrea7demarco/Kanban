@@ -3,55 +3,105 @@
 
 @if (ViewBag.ErrorMessage != null)
 {
-        <div class="error-message">
-            <p>@ViewBag.ErrorMessage</p>
-        </div>
+    <div class="alert alert-danger text-center rounded-3 shadow-sm p-3" role="alert">
+        @ViewBag.ErrorMessage
+    </div>
 }
 
+<!-- Importar la fuente Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agregar Tablero</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
-</head>
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f4f4;
+    }
 
-<body>
-    <main>
-        <h2 class="text-center">Agregar Tablero</h2>
-        <section class="shadow p-3 mb-5 bg-body-tertiary rounded">
-            <form asp-controller="Tableros" asp-action="GuardarTablero" method="post" class="w-50 mx-auto">
+    .card-custom {
+        background-color: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        padding: 25px;
+    }
 
-                <div class="mb-3">
-                    <label for="IdUsuarioPropietario" class="form-label">Nombre del propietario</label>
-                    <select asp-for="IdUsuarioPropietario" class="form-select" required>
-                        <option value="">Seleccione un usuario</option>
-                        @foreach (var usuario in Model.Usuarios)
-                        {
-                            <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
-                        }
-                    </select>
+    .card-header-custom {
+        background-color: #015249;
+        color: white;
+        text-align: center;
+        border-radius: 15px 15px 0 0;
+        padding: 15px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .card-body-custom {
+        background-color: #f9f9f9;
+        border-radius: 0 0 15px 15px;
+        padding: 25px;
+    }
+
+    .form-control {
+        border: 1px solid #A5A5AF;
+        border-radius: 5px;
+    }
+
+    .form-control:focus {
+        border-color: #015249;
+        box-shadow: 0 0 5px rgba(1, 82, 73, 0.5);
+    }
+
+    .btn-custom {
+        border-radius: 70px;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .btn-submit {
+        background-color: #57BC90;
+        color: white;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-custom">
+                <div class="card-header card-header-custom">
+                    Agregar Tablero
                 </div>
+                <div class="card-body card-body-custom">
+                    <form asp-controller="Tableros" asp-action="GuardarTablero" method="post">
+                        <div class="mb-3">
+                            <label for="IdUsuarioPropietario" class="form-label">Nombre del propietario</label>
+                            <select asp-for="IdUsuarioPropietario" class="form-select" required>
+                                <option value="">Seleccione un usuario</option>
+                                @foreach (var usuario in Model.Usuarios)
+                                {
+                                    <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
+                                }
+                            </select>
+                        </div>
 
-                <div class="mb-3">
-                    <label for="Nombre" class="form-label">Nombre del tablero</label>
-                    <input asp-for="Nombre" type="text" class="form-control" required>
+                        <div class="mb-3">
+                            <label for="Nombre" class="form-label">Nombre del tablero</label>
+                            <input asp-for="Nombre" type="text" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Descripcion" class="form-label">Descripción</label>
+                            <input asp-for="Descripcion" type="text" class="form-control" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-custom btn-submit w-100">Crear Tablero</button>
+                    </form>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <div class="mb-3">
-                    <label for="Descripcion" class="form-label">Descripción</label>
-                    <input asp-for="Descripcion" type="text" class="form-control" required>
-                </div>
-
-                <div class="text-center">
-                    <button type="submit" class="btn btn-primary">Crear tablero</button>
-                </div>
-
-            </form>
-        </section>
-    </main>
-</body>
-</html>
-@section Scripts{<partial name="_ValidationScriptsPartial"/>}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

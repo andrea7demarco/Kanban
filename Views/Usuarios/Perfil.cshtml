@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "Mi Perfil";
+}
+@using Models;
+@model Usuario;
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger text-center rounded-3 shadow-sm p-3" role="alert">
+        @ViewBag.ErrorMessage
+    </div>
+}
+
+<!-- Importar la fuente Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f4f4;
+    }
+    .card-custom {
+        background-color: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        padding: 25px;
+    }
+    .card-header-custom {
+        background-color: #015249;
+        color: white;
+        text-align: center;
+        border-radius: 15px 15px 0 0;
+        padding: 15px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+    .card-body-custom {
+        background-color: #f9f9f9;
+        border-radius: 0 0 15px 15px;
+        padding: 25px;
+    }
+    .btn-custom {
+        border-radius: 70px;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .btn-edit {
+        background-color: #57BC90;
+        color: white;
+    }
+    .btn-delete {
+        background-color: #77C9D4;
+        color: white;
+    }
+    .card-footer-custom {
+        background-color: #A5A5AF;
+        color: white;
+        text-align: center;
+        border-radius: 0 0 15px 15px;
+        padding: 10px;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-custom">
+                <div class="card-header card-header-custom">
+                    Mi Perfil
+                </div>
+                <div class="card-body card-body-custom text-center">
+                    <h5 class="mb-4" style="color: #57BC90; font-weight: 600;">Información de Usuario</h5>
+                    
+                    <p class="card-text"><strong>Nombre de Usuario:</strong> <span style="color: #015249;">@Model.NombreDeUsuario</span></p>
+                    <p class="card-text"><strong>Rol:</strong> <span style="color: #015249;">@Model.Rol</span></p>
+
+                    <div class="mt-4">
+                        <a asp-controller="Usuarios" asp-action="Modificar" asp-route-id="@Model.Id" 
+                           class="btn btn-custom btn-edit me-2" onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = Model.Id})'">
+                            Editar
+                        </a>
+                        @if(User.IsInRole("Administrador"))
+                        {
+                        <form asp-controller="Usuarios" asp-action="Eliminar" asp-route-id="@Model.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-custom btn-delete"
+                                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Usuarios", new {id = Model.Id})'">
+                                Eliminar
+                            </button>
+                            </form>
+                        }
+
+
+
+                    </div>
+                </div>
+                <div class="card-footer card-footer-custom">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

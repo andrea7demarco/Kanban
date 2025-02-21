@@ -2,7 +2,7 @@
     ViewData["Title"] = "Tableros";
 }
 @using Models;
-@using System.Security.Claims
+@using System.Security.Claims;
 @model List<Models.Tablero>;
 
 <!DOCTYPE html>
@@ -13,113 +13,129 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Tableros</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f4f4f4;
+            font-family: 'Poppins', sans-serif;
+            color: #015249;
+        }
+        .boton-agregar {
+            margin-top: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .boton-agregar h2 {
+            font-weight: 600;
+            color: #57BC90;
+        }
+        .btn-agregar {
+            background-color: #57BC90;
+            color: white;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: 0.3s;
+            padding: 12px 30px;
+            border: none;
+        }
+        .btn-agregar:hover {
+            background-color: #015249;
+        }
+        .tabla {
+            width: 90%;
+            margin: auto;
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        thead {
+            background-color: #77C9D4;
+            color: white;
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+        }
+        tbody tr:hover {
+            background-color: rgba(119, 201, 212, 0.2);
+        }
+        .btn-icono {
+            background-color: white;
+            border: none;
+            border-radius: 50%;
+            padding: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .btn-icono:hover {
+            transform: scale(1.1);
+        }
+        .btn-editar {
+            color: #015249;
+        }
+        .btn-eliminar {
+            color: #dc3545;
+        }
+        .icono {
+            width: 24px;
+            height: 24px;
+        }
+        .container-custom {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+    </style>
 </head>
 
 <body>
-    <main>
-        <style>
-            .icono {
-                width: 24px;
-                height: 24px;
-            }
-        </style>
-
-        <!-- Buscador de Tableros -->
-        <section class="buscador-tableros text-center mb-4">
-            <h2 class="text-center">Buscar Tablero</h2>
-            <form action="@Url.Action("ListarPorTablero", "Tableros")" method="get" class="d-flex justify-content-center">
-                <div class="input-group w-50">
-                    <span class="input-group-text" id="inputGroup-sizing-default">ID Tablero</span>
-                    <input type="text" name="id" class="form-control" placeholder="Introduce el ID del tablero"
-                        aria-label="ID Tablero" aria-describedby="inputGroup-sizing-default">
-                    <button type="submit" class="btn btn-primary">Buscar</button>
-                </div>
-            </form>
+    <div class="container-custom">
+        <section class="boton-agregar">
+            <h2>Lista de Tableros</h2>
+            <button type="button" class="btn btn-agregar" onclick="location.href='@Url.Action("Agregar", "Tableros")'">+ Agregar Tablero</button>
         </section>
 
-        <section class="buscador-tableros text-center mb-4">
-            <h2 class="text-center">Buscar Usuario</h2>
-            <form action="@Url.Action("ListarPorUsuario", "Tableros")" method="get" class="d-flex justify-content-center">
-                <div class="input-group w-50">
-                    <span class="input-group-text" id="inputGroup-sizing-default">ID Tablero</span>
-                    <input type="text" name="id" class="form-control" placeholder="Introduce el ID del tablero"
-                        aria-label="ID Tablero" aria-describedby="inputGroup-sizing-default">
-                    <button type="submit" class="btn btn-primary">Buscar</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Botón Agregar Tablero -->
-        <section class="boton-agregar text-center">
-            <h2 class="text-center">Lista de tableros</h2>
-            <button type="button" class="btn btn-outline-success"
-                onclick="location.href='@Url.Action("Agregar", "Tableros")'">+ Agregar tablero</button>
-        </section>
-        <p></p>
-
-        <!-- Tabla de Tableros -->
         <section class="tabla">
-            <table class="table table-bordered text-center table-hover shadow-sm p-3 mb-5 bg-body-tertiary rounded">
+            <table class="table table-bordered text-center table-hover">
                 <thead>
                     <tr>
-
-                        <th scope="col">ID</th>
-                        <th scope="col">ID del usuario</th>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Descripción</th>
-                        <th scope="col">Acciones</th>
+                        <th>Usuario propietario</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (Tablero tablero in Model)
+                    @foreach (var tablero in Model)
                     {
                         <tr>
 
-                            <td>@tablero.Id</td>
                             <td>@tablero.IdUsuarioPropietario</td>
                             <td>@tablero.Nombre</td>
                             <td>@tablero.Descripcion</td>
                             <td>
-                                @{
-                                                                    
-                                var userId = User.FindFirstValue("UserId");
-                                int idUsuario = int.Parse(userId);
-                                }
-                                @if(tablero.IdUsuarioPropietario == idUsuario && User.IsInRole("Operador") || User.IsInRole("Administrador"))
+                                @{ var userId = User.FindFirstValue("UserId"); }
+                                @if (int.TryParse(userId, out int idUsuario) && (tablero.IdUsuarioPropietario == idUsuario || User.IsInRole("Administrador")))
                                 {
-                                                                <button type="button" class="btn btn-danger"
-                                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Tableros", new {id = tablero.Id})'">
-                                    <img src="http://localhost:5062/img/borrar2.png" class="img-fluid icono" alt="Eliminar">
+                                    <button class="btn-icono btn-eliminar" onclick="if(confirm('¿Eliminar este tablero?')) location.href='@Url.Action("Eliminar", "Tableros", new {id = tablero.Id})'">
+                                        <img src="/img/borrar2.png" class="icono" alt="Eliminar">
+                                    </button>
+                                    <button class="btn-icono btn-editar" onclick="location.href='@Url.Action("Modificar", "Tableros", new {id = tablero.Id})'">
+                                        <img src="/img/modificar1.png" class="icono" alt="Editar">
+                                    </button>
+                                }
+                                <button class="btn-icono" onclick="location.href='@Url.Action("DetallesTablero", "Tableros", new {id = tablero.Id})'">
+                                    <img src="/img/ojo2.svg" class="icono" alt="Ver">
                                 </button>
-                                                                    <button type="button" class="btn btn-primary"
-                                        onclick="
-                                <button type="button" class="btn btn-primary"
-                                    onclick="location.href='@Url.Action("Modificar", "Tableros", new {id = tablero.Id})'"><img
-                                        src="http://localhost:5062/img/modificar1.png" class="img-fluid icono"
-                                        alt="Editar"></button>
-                                    
-                                                                        
-                                } 
-
-                                <button type="button" class="btn btn-secondary"
-                                    onclick="location.href='@Url.Action("DetallesTablero", "Tableros", new {id = tablero.Id})'">
-                                    <img
-                                        src="http://localhost:5062/img/ojo2.svg" class="img-fluid icono"
-                                        alt="Editar">
-
-                                </button>
-                                                                        
-
-                
-
                             </td>
                         </tr>
-                        } 
-                        
+                    }
                 </tbody>
             </table>
         </section>
-    </main>
+    </div>
 </body>
-
 </html>
