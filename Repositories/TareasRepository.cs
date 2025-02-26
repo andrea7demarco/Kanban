@@ -201,7 +201,6 @@ public Tarea BuscarTareaPorID(int id)
 
             var command = new SqliteCommand(query, connection);
             command.Parameters.Add(new SqliteParameter("@id", tarea.Id));
-            command.Parameters.Add(new SqliteParameter("@id_tablero", tarea.IdTablero));
             command.Parameters.Add(new SqliteParameter("@nombre", tarea.Nombre));
             command.Parameters.Add(new SqliteParameter("@descripcion", tarea.Descripcion));
             command.Parameters.Add(new SqliteParameter("@estado", tarea.Estado));

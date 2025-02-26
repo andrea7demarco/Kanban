@@ -61,35 +61,28 @@ public class TablerosRepository : ITablerosRepository
         }
     }
 
-//manejar excepciones
-public void Delete(int id_buscado)
+public bool Delete(int id_buscado)
 {
-    using (var connection = new SqliteConnection(_cadenaDeConexion))
+    using var connection = new SqliteConnection(_cadenaDeConexion);
+    connection.Open();
+
+    const string checkQuery = "SELECT COUNT(*) FROM Tarea WHERE id_tablero = @id_buscado";
+    using var checkCommand = new SqliteCommand(checkQuery, connection);
+    checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+
+    int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar() ?? 0);
+    if (tareasCount > 0)
     {
-        connection.Open();
-        string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_tablero = @id_buscado";
-        using (var checkCommand = new SqliteCommand(checkQuery, connection))
-        {
-            checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-            int tareasCount = Convert.ToInt32(checkCommand.ExecuteScalar());
-
-            if (tareasCount > 0)
-            {
-                Console.WriteLine("No se puede eliminar el tablero porque tiene tareas asociadas.");
-                return;
-            }
-        }
-        string deleteQuery = "DELETE FROM Tablero WHERE id = @id_buscado";
-        using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
-        {
-            deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-            var rowsAffected = deleteCommand.ExecuteNonQuery();
-            Console.WriteLine($"Filas afectadas: {rowsAffected}");
-        }
-
-        connection.Close();
+        return false; 
     }
+
+    const string deleteQuery = "DELETE FROM Tablero WHERE id = @id_buscado";
+    using var deleteCommand = new SqliteCommand(deleteQuery, connection);
+    deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
+
+    return deleteCommand.ExecuteNonQuery() > 0;
 }
+
 
 
     public Tablero BuscaTableroPorID(int id)

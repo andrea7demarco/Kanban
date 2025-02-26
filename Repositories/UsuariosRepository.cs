@@ -27,7 +27,6 @@ public bool CrearUsuario(Usuario usuario)
     {
         conexion.Open();
 
-        // Verificar si el usuario ya existe
         string checkQuery = "SELECT COUNT(*) FROM Usuario WHERE nombre_de_usuario = @nombre_de_usuario";
         using (SqliteCommand checkCommand = new SqliteCommand(checkQuery, conexion))
         {
@@ -35,11 +34,10 @@ public bool CrearUsuario(Usuario usuario)
             int count = Convert.ToInt32(checkCommand.ExecuteScalar());
             if (count > 0)
             {
-                return false; // Ya existe un usuario con ese nombre
+                return false;
             }
         }
 
-        // Insertar solo si no existe
         string insertQuery = "INSERT INTO Usuario(nombre_de_usuario, password, rolusuario) VALUES (@nombre_de_usuario, @password, @rolusuario)";
         using (SqliteCommand insertCommand = new SqliteCommand(insertQuery, conexion))
         {
@@ -52,7 +50,6 @@ public bool CrearUsuario(Usuario usuario)
         }
     }
 }
-
 
     public List<Usuario> GetUsuarios()
     {
@@ -79,14 +76,13 @@ public bool CrearUsuario(Usuario usuario)
         }
         return lista_usuarios;
     }
-
 public bool Delete(int id_buscado)
 {
     using (var connection = new SqliteConnection(_cadenaDeConexion))
     {
         connection.Open();
 
-        string checkQuery = "SELECT COUNT(*) FROM Tareas WHERE id_usuario = @id_buscado";
+        string checkQuery = "SELECT COUNT(*) FROM Tarea WHERE id_usuario_asignado = @id_buscado";
         using (var checkCommand = new SqliteCommand(checkQuery, connection))
         {
             checkCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
@@ -95,28 +91,27 @@ public bool Delete(int id_buscado)
             if (tareasCount > 0)
             {
                 Console.WriteLine("No se puede eliminar el usuario porque tiene tareas asociadas.");
-                return false; // No se puede eliminar el usuario
+                return false; 
             }
         }
-
+        // Eliminar el usuario si no tiene tareas asociadas
         string deleteQuery = "DELETE FROM Usuario WHERE id = @id_buscado";
         using (var deleteCommand = new SqliteCommand(deleteQuery, connection))
         {
             deleteCommand.Parameters.AddWithValue("@id_buscado", id_buscado);
-            var rowsAffected = deleteCommand.ExecuteNonQuery();
+            int rowsAffected = deleteCommand.ExecuteNonQuery();
+
             if (rowsAffected > 0)
             {
                 Console.WriteLine($"Filas afectadas: {rowsAffected}");
-                return true; // Eliminación exitosa
+                return true;
             }
             else
             {
                 Console.WriteLine("No se encontró el usuario para eliminar.");
-                return false; // No se eliminó ningún usuario
+                return false;
             }
         }
-
-        connection.Close();
     }
 }
 

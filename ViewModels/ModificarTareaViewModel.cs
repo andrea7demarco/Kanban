@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Models;
 using ViewModelsTareas;
 
@@ -8,7 +9,13 @@ using ViewModelsTareas;
         public string? Descripcion { get; set; }
         public string? Color { get; set; }
         public int? IdUsuarioAsignado { get; set; }
+
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public EstadoTarea Estado { get; set; }
+
+        public ModificarTareaViewModel()
+        {
+        }
 
 
         public ModificarTareaViewModel(Tarea tarea)

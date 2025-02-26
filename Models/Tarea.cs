@@ -31,6 +31,7 @@ public class Tarea
 
     public Tarea(ModificarTareaViewModel tarea_vm)
     {
+        Id = tarea_vm.Id;
         Nombre = tarea_vm.Nombre;
         Descripcion = tarea_vm.Descripcion;
         Color = tarea_vm.Color;

@@ -51,8 +51,7 @@ namespace mvc.Controllers
       }
     }
 
-    [HttpGet]
-    [Route("Perfil/{id}")]
+ [HttpGet("Perfil/{id}")]
     public IActionResult Perfil(int id)
     {
 
@@ -124,7 +123,7 @@ namespace mvc.Controllers
         {
           _logger.LogWarning($"No se encontró el usuario con ID {id}.");
           TempData["ErrorMessage"] = "No se pudo eliminar el usuario porque no existe.";
-          return RedirectToAction("Perfil");
+          return RedirectToAction("Index");
         }
 
         _logger.LogInformation($"Usuario con ID {id} eliminado correctamente.");
@@ -134,7 +133,7 @@ namespace mvc.Controllers
       {
         _logger.LogError(ex, $"Error al intentar eliminar el usuario con ID {id}.");
         TempData["ErrorMessage"] = "Ocurrió un error inesperado.";
-        return RedirectToAction("Perfil");
+        return RedirectToAction("Index");
       }
     }
 

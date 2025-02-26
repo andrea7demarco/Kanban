@@ -8,12 +8,5 @@ namespace ViewModels
         public List<Tarea> Tareas {get; set;} = new List<Tarea>();
         public Tarea Tarea {get;set;} = new Tarea();
         public List<Usuario> Usuarios {get;set;} = new List<Usuario>();
-
-
-        
-
-
-    }
-
-    
+    }   
 }
