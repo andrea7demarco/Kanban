@@ -22,33 +22,46 @@ namespace mvc.Controllers
       _tareasRepository = tareasRepository;
     }
 
-    [Route("Eliminar/{id}")]
-    public IActionResult Eliminar(int id)
+[Route("Eliminar/{id}")]
+public IActionResult Eliminar(int id)
+{
+    try
     {
-      try
-      {
-        _tareasRepository.Delete(id);
-        return RedirectToAction("DetallesTablero", "Tableros");
-      }
-      catch (Exception ex)
-      {
-        Console.WriteLine($"Error: {ex.Message}");
-        return StatusCode(500, "No se pudo eliminar el usuario");
-      }
-    }
+        _logger.LogInformation($"Intentando eliminar la tarea con ID {id}");
 
-    /*    [HttpPost]
-        [Route("GuardarTarea")]
-        public IActionResult GuardarTarea([FromBody] Tarea nuevaTarea)
+        // Obtener la tarea antes de eliminarla para conocer el ID del tablero
+        var tarea = _tareasRepository.BuscarTareaPorID(id);
+        if (tarea == null)
         {
-          if (ModelState.IsValid)
-          {
-            _tareasRepository.CrearTarea(nuevaTarea);
-            return RedirectToAction("DetallesTablero", "Tableros", new { id = nuevaTarea.IdTablero });
-          }
-          return View();
+            _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
+            return NotFound("No se encontró la tarea.");
         }
-    */
+
+        int idTablero = tarea.IdTablero; // Suponiendo que la tarea tiene un IdTablero
+
+        bool eliminado = _tareasRepository.Delete(id);
+
+        if (eliminado)
+        {
+            _logger.LogInformation($"Tarea con ID {id} eliminada correctamente.");
+
+            // Redirigir a los detalles del tablero específico
+            return RedirectToAction("DetallesTablero", "Tableros", new { id = idTablero });
+        }
+        else
+        {
+            _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
+            return NotFound("No se encontró la tarea.");
+        }
+    }
+    catch (Exception ex)
+    {
+        _logger.LogError(ex, $"Error al eliminar la tarea con ID {id}");
+        return StatusCode(500, "No se pudo eliminar la tarea.");
+    }
+}
+
+
     [HttpPost]
     [Route("GuardarTarea")]
     public IActionResult GuardarTarea([FromBody] AltaTareaViewModel tarea_vm)
@@ -101,7 +114,7 @@ namespace mvc.Controllers
 
         _tareasRepository.AsignarUsuarioATarea(request.IdUsuarioAsignado, request.IdTarea);
 
-        return Ok(new { message = "Tarea asignada correctamente." }); 
+        return Ok(new { message = "Tarea asignada correctamente." });
       }
       catch (Exception ex)
       {
@@ -109,66 +122,32 @@ namespace mvc.Controllers
       }
     }
 
-
-
-
-
-
-    /*   [HttpPut]
-       [Route("ModificarTarea")]
-       public IActionResult ModificarTarea([FromBody] Tarea tarea)
-       {
-         try
-         {
-           if (!ModelState.IsValid)
-             return BadRequest("Datos inválidos.");
-           Tarea entidad = _tareasRepository.BuscarTareaPorID(tarea.Id);
-           if (entidad == null)
-             return NotFound("Tarea no encontrada");
-
-           entidad.Nombre = tarea.Nombre;
-           entidad.Estado = tarea.Estado;
-           entidad.Descripcion = tarea.Descripcion;
-           entidad.Color = tarea.Color;
-           entidad.IdUsuarioAsignado = tarea.IdUsuarioAsignado;
-
-           _tareasRepository.ModificarTarea(entidad.Id, entidad);
-
-           return NoContent();
-         }
-         catch (Exception ex)
-         {
-           return StatusCode(500, $"Error interno: {ex.Message}");
-         }
-       }
-   */
-
-[HttpPut]
-[Route("ModificarTarea")]
-public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
-{
-    if (!ModelState.IsValid)
+    [HttpPut]
+    [Route("ModificarTarea")]
+    public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
     {
+      if (!ModelState.IsValid)
+      {
         _logger.LogWarning("Intento de modificar tarea con datos inválidos: {@TareaVm}", tareaVm);
         return BadRequest(new { mensaje = "Datos inválidos." });
-    }
+      }
 
-    try
-    {
+      try
+      {
         _logger.LogInformation("Modificando tarea con ID {Id}", tareaVm.Id);
-        
+
         var tarea = new Tarea(tareaVm);
         _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
 
         _logger.LogInformation("Tarea con ID {Id} modificada con éxito.", tareaVm.Id);
         return Ok(new { mensaje = "Tarea modificada con éxito." });
-    }
-    catch (Exception ex)
-    {
+      }
+      catch (Exception ex)
+      {
         _logger.LogError(ex, "Error al modificar la tarea con ID {Id}", tareaVm.Id);
         return StatusCode(500, new { mensaje = $"Error interno: {ex.Message}" });
+      }
     }
-}
 
 
 

@@ -103,6 +103,14 @@
 </head>
 
 <body>
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+
     <main class="container-custom">
         <section class="boton-agregar">
             <h2>Lista de usuarios</h2>

@@ -173,10 +173,10 @@ namespace mvc.Controllers
       {
         _logger.LogInformation($"Intentando eliminar el tablero con ID {id}...");
 
-        if (!_tablerosRepository.Delete(id))
+            if (!_tablerosRepository.Delete(id))
         {
           _logger.LogWarning($"No se encontró el tablero con ID {id}.");
-          TempData["ErrorMessage"] = "No se pudo eliminar el tablero porque no existe.";
+          TempData["ErrorMessage"] = "No se pudo eliminar el tablero porque tiene tareas pendientes.";
           return RedirectToAction("Index");
         }
 

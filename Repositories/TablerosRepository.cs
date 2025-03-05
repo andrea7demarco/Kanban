@@ -118,7 +118,6 @@ public bool Delete(int id_buscado)
     {
         using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
         {
-            //hacer la query para modificar tablero
             string query = "UPDATE Tablero SET id_usuario_propietario = @id_usuario_propietario, nombre = @nombre, descripcion = @descripcion WHERE id = @id";
             connection.Open();
 
@@ -175,11 +174,11 @@ public List<Tablero> GetTablerosPorRol(int idUsuario, string rolUsuario)
     int rol;
     if (rolUsuario == "Administrador")
     {
-        rol = 1; // Administrador
+        rol = 1; 
     }
     else
     {
-        rol = 2; // Operador
+        rol = 2; 
     }
 
     using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
@@ -194,18 +193,17 @@ public List<Tablero> GetTablerosPorRol(int idUsuario, string rolUsuario)
             INNER JOIN Usuario u ON tb.id_usuario_propietario = u.id
             LEFT JOIN Tarea t ON tb.id = t.id_tablero
             WHERE 
-                -- Si el usuario es Administrador, traer todos los tableros
+                -- trae todos los tableros
                 (@rol = 1)
                 OR 
-                -- Si el usuario es Operador, traer los tableros donde es propietario
-                -- o tiene tareas asignadas
+                -- trae los tableros donde es propietario o tiene tareas asignadas
                 (@rol = 2 AND 
                     (tb.id_usuario_propietario = @IdUsuario OR t.id_usuario_asignado = @IdUsuario));
         ";
 
         SqliteCommand command = new SqliteCommand(query, conexion);
-        command.Parameters.AddWithValue("@IdUsuario", idUsuario); // ID del usuario
-        command.Parameters.AddWithValue("@rol", rol); // Rol del usuario (1 o 2)
+        command.Parameters.AddWithValue("@IdUsuario", idUsuario); 
+        command.Parameters.AddWithValue("@rol", rol); 
 
         conexion.Open();
 

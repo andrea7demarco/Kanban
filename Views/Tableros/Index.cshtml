@@ -92,11 +92,27 @@
 </head>
 
 <body>
+
+    @if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
     <div class="container-custom">
         <section class="boton-agregar">
             <h2>Lista de Tableros</h2>
             <button type="button" class="btn btn-agregar" onclick="location.href='@Url.Action("Agregar", "Tableros")'">+ Agregar Tablero</button>
         </section>
+        @if(Model.Count == 0)
+        {
+            <div class="alert alert-info">
+                No hay tableros registrados.
+            </div>
+        } else 
+        {
+
+
 
         <section class="tabla">
             <table class="table table-bordered text-center table-hover">
@@ -136,6 +152,10 @@
                 </tbody>
             </table>
         </section>
+                }
     </div>
 </body>
 </html>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

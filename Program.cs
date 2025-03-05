@@ -1,6 +1,7 @@
 using proyecto.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -64,6 +65,19 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path == "/")
+    {
+        context.Response.Redirect("/Tableros");
+        return;
+    }
+    await next();
+});
+
+
 app.UseRouting();
 
 app.UseAuthentication();
@@ -71,6 +85,5 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
+    pattern: "{controller=Tableros}/{action=Index}/{id?}");
 app.Run();

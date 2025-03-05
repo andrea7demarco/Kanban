@@ -80,25 +80,11 @@
                            class="btn btn-custom btn-edit me-2" onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = Model.Id})'">
                             Editar
                         </a>
-                        @if(User.IsInRole("Administrador"))
-                        {
-                        <form asp-controller="Usuarios" asp-action="Eliminar" asp-route-id="@Model.Id" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-custom btn-delete"
-                                    onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Usuarios", new {id = Model.Id})'">
-                                Eliminar
-                            </button>
-                            </form>
-                        }
-
-
-
                     </div>
                 </div>
                 <div class="card-footer card-footer-custom">
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-
+    </div>
+</div

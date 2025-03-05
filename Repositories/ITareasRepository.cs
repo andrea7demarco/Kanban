@@ -2,7 +2,7 @@ using Models;
 public interface ITareasRepository
 {
     List<Tarea> GetTareas(int idTablero);
-    void Delete(int id_buscado);
+    bool Delete(int id_buscado);
     Tarea CrearTarea(Tarea tarea);
     void AsignarUsuarioATarea(int? idUsuario, int idTarea); //puede haber un usuario nulo
     Tarea BuscarTareaPorID(int id);

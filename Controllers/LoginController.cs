@@ -47,7 +47,7 @@ namespace proyecto.Controllers
 
             if (loginResult)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Tableros");
             }
 
             model.ErrorMessage = "Credenciales inválidas.";

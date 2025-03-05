@@ -95,22 +95,22 @@ public List<Tarea> GetTareas(int idTablero)
 }
 
 
-    public void Delete(int id_buscado)
+public bool Delete(int id_buscado)
     {
         using (var connection = new SqliteConnection(_cadenaDeConexion))
         {
             connection.Open();
-            string query = "DELETE FROM Tarea WHERE id = @id_buscado";
+            string query = "DELETE FROM Tarea WHERE id = @id";
             using (var command = new SqliteCommand(query, connection))
             {
-                command.Parameters.AddWithValue("@id_buscado", id_buscado);
-                command.ExecuteNonQuery();
+                command.Parameters.AddWithValue("@id", id_buscado);
+                int filasAfectadas = command.ExecuteNonQuery();
+                connection.Close();
+                return filasAfectadas > 0;
             }
-            connection.Close();
-        }
-    }
+        }
+    }
 
-    //● Asignar Usuario a Tarea (recibe idUsuario y un idTarea)
 public void AsignarUsuarioATarea(int? idUsuario, int idTarea)
 {
     using (var connection = new SqliteConnection(_cadenaDeConexion))
