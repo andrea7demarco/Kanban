@@ -1,4 +1,5 @@
 @using Models;
+@using System.Security.Claims
 @model ViewModels.AltaTableroViewModel;
 
 @if (ViewBag.ErrorMessage != null)
@@ -64,6 +65,11 @@
     }
 </style>
 
+@{
+    var userId = User.FindFirstValue("UserId"); 
+    int Id = int.Parse(userId);
+}
+
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
@@ -73,17 +79,7 @@
                 </div>
                 <div class="card-body card-body-custom">
                     <form asp-controller="Tableros" asp-action="GuardarTablero" method="post">
-                        <div class="mb-3">
-                            <label for="IdUsuarioPropietario" class="form-label">Nombre del propietario</label>
-                            <select asp-for="IdUsuarioPropietario" class="form-select" required>
-                                <option value="">Seleccione un usuario</option>
-                                @foreach (var usuario in Model.Usuarios)
-                                {
-                                    <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
-                                }
-                            </select>
-                        </div>
-
+                        <input asp-for="IdUsuarioPropietario" type="hidden" value="@Id" />
                         <div class="mb-3">
                             <label for="Nombre" class="form-label">Nombre del tablero</label>
                             <input asp-for="Nombre" type="text" class="form-control" required>

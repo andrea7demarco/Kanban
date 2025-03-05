@@ -22,6 +22,5 @@ namespace ViewModels
         [MaxLength(50)]
         public string Nombre { get; set; }
 
-        public List<Usuario> Usuarios { get; set; }  
     }
 }

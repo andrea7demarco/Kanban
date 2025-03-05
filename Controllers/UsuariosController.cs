@@ -69,6 +69,7 @@ namespace mvc.Controllers
       return View();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     [Route("GuardarUsuario")]
     public IActionResult GuardarUsuario([FromForm] AltaUsuarioViewModel usuario_vm)
@@ -88,7 +89,7 @@ namespace mvc.Controllers
           Rol = usuario_vm.Rol
         };
 
-        _logger.LogInformation($"Intentando crear usuario {usuario.NombreDeUsuario} con rol {usuario.Rol}...");
+        _logger.LogInformation($"Intentando crear el usuario {usuario.NombreDeUsuario}.");
 
         bool creado = _usuariosRepository.CrearUsuario(usuario);
 
@@ -152,7 +153,7 @@ namespace mvc.Controllers
         return NotFound("Usuario no encontrado");
       }
 
-      _logger.LogInformation("Usuario con ID {Id} encontrado. Preparando vista para modificar", id);
+      _logger.LogInformation("Usuario con ID {Id} encontrado.", id);
 
       var usuario_vm = new ModificarUsuarioViewModel(usuario)
       {
@@ -161,8 +162,6 @@ namespace mvc.Controllers
         Password = usuario.Password,
         Rol = usuario.Rol
       };
-
-      _logger.LogInformation("Vista preparada para modificar el usuario con ID {Id}", id);
 
       return View(usuario_vm);
     }

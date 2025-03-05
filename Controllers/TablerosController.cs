@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace mvc.Controllers
 {
+  [Authorize]
   [ApiController]
   [Route("[controller]")]
   public class TablerosController : BaseController
@@ -173,7 +174,7 @@ namespace mvc.Controllers
       {
         _logger.LogInformation($"Intentando eliminar el tablero con ID {id}...");
 
-            if (!_tablerosRepository.Delete(id))
+        if (!_tablerosRepository.Delete(id))
         {
           _logger.LogWarning($"No se encontró el tablero con ID {id}.");
           TempData["ErrorMessage"] = "No se pudo eliminar el tablero porque tiene tareas pendientes.";
@@ -219,7 +220,7 @@ namespace mvc.Controllers
     }
 
 
-        [HttpPost]
+    [HttpPost]
     public IActionResult ModificarTablero([FromForm] ModificarTableroViewModel tablero_vm)
     {
       _logger.LogInformation("Iniciando la modificación del tablero con ID: {tableroId}", tablero_vm.Id);

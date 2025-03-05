@@ -9,7 +9,6 @@ using ViewModelsTareas;
 namespace mvc.Controllers
 {
   [ApiController]
-  [Authorize]
   [Route("[controller]")]
   public class TareasController : BaseController
   {
@@ -22,44 +21,43 @@ namespace mvc.Controllers
       _tareasRepository = tareasRepository;
     }
 
-[Route("Eliminar/{id}")]
-public IActionResult Eliminar(int id)
-{
-    try
+    [Route("Eliminar/{id}")]
+    public IActionResult Eliminar(int id)
     {
+      try
+      {
         _logger.LogInformation($"Intentando eliminar la tarea con ID {id}");
 
-        // Obtener la tarea antes de eliminarla para conocer el ID del tablero
+
         var tarea = _tareasRepository.BuscarTareaPorID(id);
         if (tarea == null)
         {
-            _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
-            return NotFound("No se encontró la tarea.");
+          _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
+          return NotFound("No se encontró la tarea.");
         }
 
-        int idTablero = tarea.IdTablero; // Suponiendo que la tarea tiene un IdTablero
+        int idTablero = tarea.IdTablero;
 
         bool eliminado = _tareasRepository.Delete(id);
 
         if (eliminado)
         {
-            _logger.LogInformation($"Tarea con ID {id} eliminada correctamente.");
+          _logger.LogInformation($"Tarea con ID {id} eliminada correctamente.");
 
-            // Redirigir a los detalles del tablero específico
-            return RedirectToAction("DetallesTablero", "Tableros", new { id = idTablero });
+          return RedirectToAction("DetallesTablero", "Tableros", new { id = idTablero });
         }
         else
         {
-            _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
-            return NotFound("No se encontró la tarea.");
+          _logger.LogWarning($"No se encontró la tarea con ID {id} para eliminar.");
+          return NotFound("No se encontró la tarea.");
         }
-    }
-    catch (Exception ex)
-    {
+      }
+      catch (Exception ex)
+      {
         _logger.LogError(ex, $"Error al eliminar la tarea con ID {id}");
         return StatusCode(500, "No se pudo eliminar la tarea.");
+      }
     }
-}
 
 
     [HttpPost]
@@ -95,7 +93,7 @@ public IActionResult Eliminar(int id)
       }
     }
 
-
+/*comentar
     [HttpPut("AsignarUsuario")]
     public IActionResult AsignarUsuario([FromBody] AsignarTareaViewModel request)
     {
@@ -121,7 +119,7 @@ public IActionResult Eliminar(int id)
         return BadRequest(new { message = "Error al asignar la tarea: " + ex.Message });
       }
     }
-
+*/
     [HttpPut]
     [Route("ModificarTarea")]
     public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
