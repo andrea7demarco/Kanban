@@ -1,10 +1,12 @@
 @using Models;
 @using System.Security.Claims
-@model ViewModels.TableroViewModel
+@model ViewModels.ListarTareasViewModel;
 
-
-@{
-    ViewData["Title"] = "DetallesTablero";
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger text-center rounded-3 shadow-sm p-3" role="alert">
+        @ViewBag.ErrorMessage
+    </div>
 }
 
 <!DOCTYPE html>
@@ -82,13 +84,31 @@
         color: #666;
     }
 
-    .tarea-card .btn-close-tarea {
-        background: none;
-        border: none;
-        color: #e74c3c;
-        font-size: 1.2rem;
-        cursor: pointer;
-    }
+.tarea-card {
+    position: relative;
+    background-color: #ffffff;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 5px solid var(--note-color);
+}
+
+.btn-close-tarea {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.9rem;
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+}
+
+.btn-close-tarea:hover {
+    color: #c0392b;
+}
+
 
     .tarea-card .btn-close-tarea:hover {
         color: #c0392b;
@@ -165,6 +185,9 @@
     .badge {
         background-color: #3498
     }
+    .text-danger {
+    color: red;
+}
     
 
     </style>
@@ -174,36 +197,37 @@
     <div class="d-flex justify-content-between align-items-center tablero-header">
         <div>
             <h1>@Model.Tablero.Nombre</h1>
-            <p><strong>ID:</strong> @Model.Tablero.IdUsuarioPropietario | <strong> ID Propietario:
-                    @Model.Tablero.IdUsuarioPropietario</strong></p>
-            <p>Descripcion: @Model.Tablero.Descripcion</p>
+            <p><strong>Propietario:</strong> @Model.Usuario.NombreDeUsuario | <strong></strong>
+            <p>Descripción: @Model.Tablero.Descripcion</p>
         </div>
     </div>
 </section>
 
 <body>
-    <main class="container">
-        <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tablero.Id">
-        <h2 class="text-center my-4"></h2>
-        @{
-            var userId = User.FindFirstValue("UserId");
-            int idUsuario = int.Parse(userId);
-        }
-        @if(User.IsInRole("Administrador") || User.IsInRole("Operador")  && Model.Tablero.IdUsuarioPropietario == idUsuario)
+<main class="container">
+    <input type="hidden" name="IdTablero" id="IdTablero" value="@Model.Tablero.Id">
+    
+    @{
+        var userId = User.FindFirstValue("UserId");
+        int idUsuario = int.Parse(userId);
+    }
+    
+    <h2 class="text-center my-4"></h2>
+    
+    @if (User.IsInRole("Administrador") || (User.IsInRole("Operador") && Model.Tablero.IdUsuarioPropietario == idUsuario))
+    {
+        <button class="btn btn-primary my-3" data-bs-toggle="modal" data-bs-target="#modalAgregarTarea">
+            Agregar tarea
+        </button>
+    }
+    
+    <div class="kanban-container">
+        @if (Model.Tareas.Count == 0)
         {
-<button class="btn btn-primary my-3" onclick="abrirModalTarea()">
-    Agregar tarea
-</button>
-
+            <h3>No hay tareas en este tablero</h3>
         }
-        <div class="kanban-container">   
-            @if(Model.Tareas.Count == 0)
-            {
-                <h3>No hay tareas en este tablero</h3>
-            } else 
-            {
-
-
+        else
+        {
             @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)))
             {
                 <div class="kanban-column">
@@ -211,69 +235,74 @@
                     @foreach (var tarea in Model.Tareas.Where(t => t.Estado == (EstadoTarea)estado))
                     {
                         <div class="tarea-card" style="--note-color: @tarea.Color">
-                            <div class="d-flex justify-content-between">
-                            </div>
+                            <div class="d-flex justify-content-between"></div>
+                            
+@if (User.IsInRole("Administrador") || (User.IsInRole("Operador") && Model.Tablero.IdUsuarioPropietario == idUsuario))
+{
+    <button class="btn-close-tarea" onclick="if(confirm('Desea eliminar esta tarea?')) location.href='@Url.Action("Eliminar", "Tareas", new { id = tarea.Id })'">
+        ❌
+    </button>
+}
 
-                            @if(User.IsInRole("Administrador") ||( User.IsInRole("Operador")  &&  Model.Tablero.IdUsuarioPropietario == idUsuario))
-                            {
-                                <button class="btn-close-tarea"
-                                    onclick="if(confirm('Desea eliminar esta tarea?')) location.href='@Url.Action("Eliminar", "Tareas", new { id = tarea.Id })'">
-                                    ❌
-                                </button>
-                            }
+                            
                             <h5 class="mt-2">@tarea.Nombre</h5>
-                            <p class="tarea-info"><strong>👤 Usuario:</strong> @tarea.IdUsuarioAsignado</p>
+                            <p class="tarea-info"><strong>Para:</strong> 
+                                @if (tarea.IdUsuarioAsignado != null)
+                                {
+                                    var usuarioAsignado = Model.Usuarios.FirstOrDefault(u => u.Id == tarea.IdUsuarioAsignado);
+                                    @usuarioAsignado?.NombreDeUsuario
+                                }
+                            </p>
                             <p>@tarea.Descripcion</p>
+
                             <div class="d-flex justify-content-between">
-                            @if(User.IsInRole("Administrador") || (User.IsInRole("Operador")  && tarea.IdUsuarioAsignado == idUsuario) || Model.Tablero.IdUsuarioPropietario == idUsuario)
-                            {
+@if (User.IsInRole("Administrador") || 
+    (User.IsInRole("Operador") && (Model.Tablero.IdUsuarioPropietario == idUsuario || tarea.IdUsuarioAsignado == idUsuario)))
+{
 <button class="btn btn-primary btn-sm"
-    onclick="abrirModalTarea(@tarea.Id, '@tarea.Nombre', '@tarea.Descripcion', '@tarea.Estado', '@tarea.Color', '@tarea.IdUsuarioAsignado')">
+    onclick="abrirModalModificar(@tarea.Id, '@tarea.Nombre', '@tarea.Descripcion', '@tarea.Estado', '@tarea.Color', @tarea.IdUsuarioAsignado, @Model.Tablero.IdUsuarioPropietario)">
     Editar
 </button>
 
-                            }
-                                <div>
-                                </div>
+}
+
 
                             </div>
                         </div>
                     }
                 </div>
             }
-            }
-        </div>
+        }
+    </div>
             
-<!-- Modal genérico para agregar o modificar tarea -->
-<div class="modal fade" id="modalTarea" tabindex="-1" aria-labelledby="modalTareaLabel" aria-hidden="true">
+<!-- Modal para agregar tarea -->
+<div class="modal fade" id="modalAgregarTarea" tabindex="-1" aria-labelledby="modalAgregarTareaLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalTareaLabel">Tarea</h5>
+                <h5 class="modal-title" id="modalAgregarTareaLabel">Agregar Tarea</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <form id="formTarea">
-                    <input type="hidden" name="Id" id="Id">
-                    
+                <form id="formAgregarTarea">
                     <div class="mb-3">
-                        <label for="Nombre" class="form-label">Nombre de la tarea</label>
-                        <input type="text" class="form-control" id="Nombre" name="Nombre" required>
+                        <label for="NombreAgregar" class="form-label">Nombre de la tarea <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="NombreAgregar" name="Nombre" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="Descripcion" class="form-label">Descripción</label>
-                        <textarea class="form-control" id="Descripcion" name="Descripcion" required></textarea>
+                        <label for="DescripcionAgregar" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="DescripcionAgregar" name="Descripcion"></textarea>
                     </div>
 
                     <div class="mb-3">
-                        <label for="Color" class="form-label">Color</label>
-                        <input type="color" class="form-control" id="Color" name="Color">
+                        <label for="ColorAgregar" class="form-label">Color</label>
+                        <input type="color" class="form-control" id="ColorAgregar" name="Color">
                     </div>
 
                     <div class="mb-3">
-                        <label for="Estado" class="form-label">Estado</label>
-                        <select class="form-select" id="Estado" name="Estado" required>
+                        <label for="EstadoAgregar" class="form-label">Estado <span class="text-danger">*</span></label>
+                        <select class="form-select" id="EstadoAgregar" name="Estado" required>
                             @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)).Cast<EstadoTarea>())
                             {
                                 <option value="@estado">@estado</option>
@@ -282,8 +311,8 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="IdUsuarioAsignado" class="form-label">Usuario Asignado</label>
-                        <select class="form-select" id="IdUsuarioAsignado" name="IdUsuarioAsignado" required>
+                        <label for="IdUsuarioAsignadoAgregar" class="form-label">Usuario Asignado <span class="text-danger">*</span></label>
+                        <select class="form-select" id="IdUsuarioAsignadoAgregar" name="IdUsuarioAsignado" required>
                             <option value="" disabled selected>Seleccione un usuario</option>
                             @foreach (var usuario in Model.Usuarios)
                             {
@@ -292,7 +321,63 @@
                         </select>
                     </div>
 
-                    <button type="button" class="btn btn-success" id="btnGuardarTarea">Guardar</button>
+                    <button type="button" class="btn btn-success" onclick="agregarTarea()">Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para modificar tarea -->
+<div class="modal fade" id="modalModificarTarea" tabindex="-1" aria-labelledby="modalModificarTareaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalModificarTareaLabel">Modificar Tarea</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formModificarTarea">
+                    <input type="hidden" name="Id" id="IdModificar">
+
+                    <div class="mb-3">
+                        <label for="NombreModificar" class="form-label">Nombre de la tarea <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="NombreModificar" name="Nombre" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="DescripcionModificar" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="DescripcionModificar" name="Descripcion"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ColorModificar" class="form-label">Color</label>
+                        <input type="color" class="form-control" id="ColorModificar" name="Color">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="EstadoModificar" class="form-label">Estado <span class="text-danger">*</span></label>
+                        <select class="form-select" id="EstadoModificar" name="Estado" required>
+                            @foreach (var estado in Enum.GetValues(typeof(EstadoTarea)).Cast<EstadoTarea>())
+                            {
+                                <option value="@estado">@estado</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="IdUsuarioAsignadoModificar" class="form-label">Usuario Asignado <span class="text-danger">*</span></label>
+                        <select class="form-select" id="IdUsuarioAsignadoModificar" name="IdUsuarioAsignado" required>
+                            <option value="" disabled selected>Seleccione un usuario</option>
+                            @foreach (var usuario in Model.Usuarios)
+                            {
+                                <option value="@usuario.Id">@usuario.NombreDeUsuario (ID: @usuario.Id)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-success" onclick="modificarTarea()">Guardar</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 </form>
             </div>
@@ -307,82 +392,104 @@
 </html>
 
 <script>
-    const urlGuardarTarea = '@Url.Action("GuardarTarea", "Tareas")';
-    const urlModificarTarea = '@Url.Action("ModificarTarea", "Tareas")';
+    function abrirModalModificar(id, nombre, descripcion, estado, color, idUsuarioAsignado, idUsuarioPropietario) {
+        document.getElementById('IdModificar').value = id;
+        document.getElementById('NombreModificar').value = nombre;
+        document.getElementById('DescripcionModificar').value = descripcion;
+        document.getElementById('EstadoModificar').value = estado;
+        document.getElementById('ColorModificar').value = color;
+        document.getElementById('IdUsuarioAsignadoModificar').value = idUsuarioAsignado;
 
-    function abrirModalTarea(id = '', nombre = '', descripcion = '', estado = '', color = '#ffffff', usuarioAsignado = '') {
-        document.getElementById('Id').value = id;
-        document.getElementById('Nombre').value = nombre;
-        document.getElementById('Descripcion').value = descripcion;
-        document.getElementById('Estado').value = estado;
-        document.getElementById('Color').value = color;
-        document.getElementById('IdUsuarioAsignado').value = usuarioAsignado;
+        aplicarRestricciones(idUsuarioPropietario, idUsuarioAsignado);
 
-        document.getElementById('modalTareaLabel').innerText = id ? 'Modificar Tarea' : 'Agregar Tarea';
+        new bootstrap.Modal(document.getElementById('modalModificarTarea')).show();
+    }
 
-        let btnGuardar = document.getElementById('btnGuardarTarea');
-        btnGuardar.replaceWith(btnGuardar.cloneNode(true)); // Elimina eventos previos
-        btnGuardar = document.getElementById('btnGuardarTarea'); 
+    function aplicarRestricciones(idUsuarioPropietario, idUsuarioAsignado) {
+        var idUsuarioActual = '@User.FindFirstValue("UserId")'; 
+        var esAdministrador = '@User.IsInRole("Administrador")' === 'True'; 
+        var esPropietario = idUsuarioPropietario == idUsuarioActual;
+        var esAsignado = idUsuarioAsignado == idUsuarioActual;
 
-        btnGuardar.addEventListener("click", function () {
-            id ? modificarTarea() : agregarTarea();
-        });
+        if (esAdministrador || esPropietario) {
+            habilitarCampos(true);
+        } else if (esAsignado) {
+            habilitarCampos(false);
+        }
+    }
 
-        new bootstrap.Modal(document.getElementById('modalTarea')).show();
+    function habilitarCampos(habilitar) {
+        document.getElementById("NombreModificar").disabled = !habilitar;
+        document.getElementById("DescripcionModificar").disabled = !habilitar;
+        document.getElementById("ColorModificar").disabled = !habilitar;
+        document.getElementById("IdUsuarioAsignadoModificar").disabled = !habilitar;
+        
+        document.getElementById("EstadoModificar").disabled = false;
     }
 
     function agregarTarea() {
         let tarea = {
             IdTablero: document.getElementById("IdTablero").value,
-            Nombre: document.getElementById("Nombre").value,
-            Descripcion: document.getElementById("Descripcion").value,
-            Estado: document.getElementById("Estado").value,
-            Color: document.getElementById("Color").value,
-            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignado").value
+            Nombre: document.getElementById("NombreAgregar").value,
+            Descripcion: document.getElementById("DescripcionAgregar").value,
+            Estado: document.getElementById("EstadoAgregar").value,
+            Color: document.getElementById("ColorAgregar").value,
+            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignadoAgregar").value
         };
-        console.log("Datos antes de enviar:", JSON.stringify(tarea));
 
-        fetch(urlGuardarTarea, {
+        if (!tarea.Nombre || !tarea.Estado || !tarea.IdUsuarioAsignado) {
+            alert("Los campos (*) son obligatorios.");
+            return; // No continuar si hay campos vacíos
+        }
+
+fetch('@Url.Action("GuardarTarea", "Tareas")', {
             method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(tarea)
+        }).then(response => {
+            if (response.ok) {
+                location.reload(); // Recarga la página para reflejar los cambios
+            } else {
+                alert("Error al agregar la tarea. Intenta nuevamente.");
+            }
+        }).catch(error => {
+            alert("Hubo un problema al agregar la tarea. Por favor, intenta nuevamente.");
+            console.error("Error:", error);
+        });
+    }
+
+    function modificarTarea() {
+        let tarea = {
+            Id: document.getElementById("IdModificar").value,
+            Nombre: document.getElementById("NombreModificar").value,
+            IdTablero: document.getElementById("IdTablero").value,
+            Descripcion: document.getElementById("DescripcionModificar").value,
+            Estado: document.getElementById("EstadoModificar").value,
+            Color: document.getElementById("ColorModificar").value,
+            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignadoModificar").value,
+        };
+
+        if (!tarea.Nombre || !tarea.Estado || !tarea.IdUsuarioAsignado) {
+            alert("Los campos (*) son obligatorios.");
+            return; // No continuar si hay campos vacíos
+        }
+
+        fetch('@Url.Action("ModificarTarea", "Tareas")', {
+            method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(tarea)
         }).then(response => {
             if (response.ok) {
                 location.reload();
             } else {
-                alert("Error al agregar la tarea");
+                alert("Error al modificar la tarea");
             }
         });
     }
-
-    function modificarTarea() {
-        let tarea = {
-            Id: document.getElementById("Id").value,
-            Nombre: document.getElementById("Nombre").value,
-            IdTablero: document.getElementById("IdTablero").value,
-            Descripcion: document.getElementById("Descripcion").value,
-            Estado: document.getElementById("Estado").value,
-            Color: document.getElementById("Color").value,
-            IdUsuarioAsignado: document.getElementById("IdUsuarioAsignado").value,
-        };
-
-        console.log("Datos antes de enviar:", JSON.stringify(tarea));
-
-        fetch(urlModificarTarea, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(tarea)
-        })
-        .then(response => response.text().then(text => {
-            console.log("Estado de la respuesta:", response.status);
-            console.log("Respuesta del servidor:", text);
-
-            if (response.ok) {
-                location.reload();
-            } else {
-                alert("Error al modificar la tarea: " + text);
-            }
-        }))
-        .catch(error => console.error("Error en fetch:", error));
-    }
 </script>
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

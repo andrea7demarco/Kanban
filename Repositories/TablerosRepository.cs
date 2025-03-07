@@ -9,32 +9,44 @@ public class TablerosRepository : ITablerosRepository
     {
         _cadenaDeConexion = cadenaDeConexion;
     }
+public List<Tablero> GetTableros()
+{
+    List<Tablero> lista_tableros = new List<Tablero>();
 
-    public List<Tablero> GetTableros()
+    using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
     {
-        List<Tablero> lista_tableros = new List<Tablero>();
 
-        using (SqliteConnection conexion = new SqliteConnection(_cadenaDeConexion))
+        string query = @"
+            SELECT 
+                Tablero.id, 
+                Tablero.idUsuarioPropietario, 
+                Tablero.nombre, 
+                Tablero.descripcion, 
+                Usuario.nombre
+            FROM Tablero 
+            INNER JOIN Usuario ON Tablero.idUsuarioPropietario = Usuario.id";
+
+        SqliteCommand command = new SqliteCommand(query, conexion);
+        conexion.Open();
+        SqliteDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
         {
-            string query = "SELECT * FROM Tablero";
+            Tablero tablero = new Tablero();
+            tablero.Id = Convert.ToInt32(reader["id"]);
+            tablero.IdUsuarioPropietario = Convert.ToInt32(reader["idUsuarioPropietario"]);
+            tablero.Nombre = reader["nombre"].ToString();
+            tablero.Descripcion = reader["descripcion"].ToString();
 
-            SqliteCommand command = new SqliteCommand(query, conexion);
-            conexion.Open();
-            SqliteDataReader reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                Tablero tablero = new Tablero();
-                tablero.Id = Convert.ToInt32(reader["id"]);
-                tablero.IdUsuarioPropietario = Convert.ToInt32(reader["id_usuario_propietario"]);
-                tablero.Nombre = reader["nombre"].ToString();
-                tablero.Descripcion = reader["descripcion"].ToString();
-                lista_tableros.Add(tablero);
-            }
-            conexion.Close();
+            lista_tableros.Add(tablero);
         }
 
-        return lista_tableros;
+        conexion.Close();
     }
+
+    return lista_tableros;
+}
+
 
     public Tablero CrearTablero(Tablero tablero)
     {
@@ -118,12 +130,11 @@ public bool Delete(int id_buscado)
     {
         using (SqliteConnection connection = new SqliteConnection(_cadenaDeConexion))
         {
-            string query = "UPDATE Tablero SET id_usuario_propietario = @id_usuario_propietario, nombre = @nombre, descripcion = @descripcion WHERE id = @id";
+            string query = "UPDATE Tablero SET  nombre = @nombre, descripcion = @descripcion WHERE id = @id";
             connection.Open();
 
             var command = new SqliteCommand(query, connection);
             command.Parameters.Add(new SqliteParameter("@id", tablero.Id));
-            command.Parameters.Add(new SqliteParameter("@id_usuario_propietario", tablero.IdUsuarioPropietario));
             command.Parameters.Add(new SqliteParameter("@nombre", tablero.Nombre));
             command.Parameters.Add(new SqliteParameter("@descripcion", tablero.Descripcion));
             command.ExecuteNonQuery();

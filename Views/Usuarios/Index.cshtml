@@ -2,6 +2,7 @@
     ViewData["Title"] = "Usuarios";
 }
 @using Models;
+@using System.Security.Claims
 @model List<Models.Usuario>;
 
 <!DOCTYPE html>
@@ -81,19 +82,18 @@
         }
 
         .btn-editar {
-            color: #015249; /* Verde oscuro */
+            color: #015249;
         }
         .btn-eliminar {
-            color: #dc3545; /* Rojo */
+            color: #dc3545; 
         }
 
-        /* Íconos */
         .icono {
             width: 24px;
             height: 24px;
         }
 
-        /* Estilo del contenedor */
+
         .container-custom {
             max-width: 1200px;
             margin: auto;
@@ -110,6 +110,10 @@
     </div>
 }
 
+    @{
+        var userId = User.FindFirstValue("UserId");
+        int idUsuario = int.Parse(userId);
+    }
 
     <main class="container-custom">
         <section class="boton-agregar">
@@ -130,8 +134,8 @@
                         <th scope="col">Rol</th>
                         @if(User.IsInRole("Administrador"))
                         {
-                        <th scope="col">Editar</th>
-                        <th scope="col">Eliminar</th>
+                        <th scope="col">Acciones</th>
+
                         }
                     </tr>
                 </thead>
@@ -141,22 +145,25 @@
                         <tr>
                             <td>@usuario.NombreDeUsuario</td>
                             <td>@usuario.Rol</td>
+
+
+                            <td>
                             @if(User.IsInRole("Administrador"))
                             {
-                            <td>
                                 <button type="button" class="btn-icono btn-editar"
                                     onclick="location.href='@Url.Action("Modificar", "Usuarios", new {id = usuario.Id})'">
                                     <img src="http://localhost:5062/img/modificar1.png" class="img-fluid icono" alt="Editar">
                                 </button>
-                            </td>
-
-                            <td>
+ }
+                             @if(User.IsInRole("Administrador") && usuario.Id != idUsuario)
+                            {
                                 <button type="button" class="btn-icono btn-eliminar"
                                     onclick="if(confirm('¿Estás seguro de que deseas eliminar este usuario?')) location.href='@Url.Action("Eliminar", "Usuarios", new {id = usuario.Id})'">
                                     <img src="http://localhost:5062/img/borrar2.png" class="img-fluid icono" alt="Eliminar">
                                 </button>
+                             }
                             </td>
-                            }
+
                         </tr>
                     }
                 </tbody>

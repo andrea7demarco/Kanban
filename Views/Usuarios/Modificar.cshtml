@@ -96,19 +96,25 @@
                             <input asp-for="Password" type="password" class="form-control" id="Password" minlength="8" maxlength="50" required />
                             <span asp-validation-for="Password" class="text-danger"></span>
                         </div>
+
                         @if(User.IsInRole("Administrador"))
                         {
-                        <div class="mb-3">
-                            <label class="form-label">Rol</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" asp-for="Rol" value="Operador" id="RolOperador" />
-                                <label class="form-check-label" for="RolOperador">Operador</label>
+                            <div class="mb-3">
+                                <label class="form-label">Rol</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Rol" value="Operador" id="RolOperador" />
+                                    <label class="form-check-label" for="RolOperador">Operador</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Rol" value="Administrador" id="RolAdministrador" />
+                                    <label class="form-check-label" for="RolAdministrador">Administrador</label>
+                                </div>
                             </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" asp-for="Rol" value="Administrador" id="RolAdministrador" />
-                                <label class="form-check-label" for="RolAdministrador">Administrador</label>
-                            </div>
-                        </div>
+                        }
+                        else
+                        {
+                            <!-- Si es un Operador, establecemos el rol como 'Operador' y lo ocultamos -->
+                            <input type="hidden" asp-for="Rol" value="Operador" />
                         }
 
                         <button type="submit" class="btn btn-custom btn-submit">Aplicar</button>
@@ -118,6 +124,7 @@
         </div>
     </div>
 </div>
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

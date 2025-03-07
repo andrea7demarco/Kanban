@@ -76,17 +76,6 @@
                         <input asp-for="Id" type="hidden">
 
                         <div class="mb-3">
-                            <label for="IdUsuarioPropietario" class="form-label">Nombre del propietario</label>
-                            <select asp-for="IdUsuarioPropietario" class="form-select" required>
-                                <option value="">Seleccione un usuario</option>
-                                @foreach (var usuario in Model.Usuarios)
-                                {
-                                    <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
-                                }
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
                             <label for="Nombre" class="form-label">Nombre del tablero</label>
                             <input asp-for="Nombre" type="text" class="form-control" required>
                         </div>

@@ -5,15 +5,6 @@ namespace ViewModels
 {
     public class ModificarTableroViewModel
     {
-
-        public ModificarTableroViewModel()
-        {
-            Usuarios = new List<Usuario>();
-
-        }
-
-        [Required]
-        public int IdUsuarioPropietario { get; set; }
         [Required]
         public int Id { get; set; }
 
@@ -23,7 +14,9 @@ namespace ViewModels
         [MaxLength(50)]
         public string Nombre { get; set; }
 
-        public List<Usuario> Usuarios { get; set; }
+         public ModificarTableroViewModel()
+        {
+        }
 
         public ModificarTableroViewModel(Tablero tablero)
         {

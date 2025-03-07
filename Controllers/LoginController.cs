@@ -39,7 +39,7 @@ namespace proyecto.Controllers
         {
             if (string.IsNullOrEmpty(model.Username) || string.IsNullOrEmpty(model.Password))
             {
-                model.ErrorMessage = "Por favor ingrese su nombre de usuario y contraseña.";
+                model.ErrorMessage = "Ingrese su nombre de usuario y contraseña.";
                 return View("Index", model);
             }
 

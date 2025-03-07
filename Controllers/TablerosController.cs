@@ -31,7 +31,6 @@ namespace mvc.Controllers
     [HttpGet]
     public IActionResult Index()
     {
-
       var userId = User.FindFirstValue("UserId");
       var userRole = User.FindFirstValue(ClaimTypes.Role);
 
@@ -52,9 +51,21 @@ namespace mvc.Controllers
         _logger.LogInformation($"No se encontraron tableros para el usuario con ID {idUsuario} y rol {userRole}.");
       }
 
-      return View(tableros);
+      var tablerosViewModel = tableros.Select(tablero => new ListarTableroViewModel
+      {
+        Id = tablero.Id,
+        IdUsuarioPropietario = tablero.IdUsuarioPropietario,
+        Nombre = tablero.Nombre,
+        Descripcion = tablero.Descripcion,
+        NombrePropietario = _usuariosRepository.BuscaUsuarioPorID(tablero.IdUsuarioPropietario)?.NombreDeUsuario ?? "Desconocido"
+      }).ToList();
+
+
+      return View(tablerosViewModel);
 
     }
+
+
 
     [HttpGet]
     [Route("Agregar")]
@@ -67,10 +78,7 @@ namespace mvc.Controllers
         var usuarios = _usuariosRepository.GetUsuarios();
         _logger.LogInformation("Se obtuvieron {Count} usuarios del repositorio.", usuarios.Count());
 
-        var viewModel = new ViewModels.AltaTableroViewModel
-        {
-          Usuarios = usuarios,
-        };
+        var viewModel = new ViewModels.AltaTableroViewModel();
 
         return View(viewModel);
       }
@@ -99,15 +107,18 @@ namespace mvc.Controllers
 
         var tareas = _tareasRepository.GetTareas(id);
         var usuarios = _usuariosRepository.GetUsuarios();
+        var usuario = _usuariosRepository.BuscaUsuarioPorID(tablero.IdUsuarioPropietario);
 
         _logger.LogInformation("Tablero encontrado: {TableroNombre} con {TareasCount} tareas y {UsuariosCount} usuarios.",
             tablero.Nombre, tareas.Count(), usuarios.Count());
 
-        var viewModel = new ViewModels.TableroViewModel
+        var viewModel = new ViewModels.ListarTareasViewModel
         {
           Tablero = tablero,
           Tareas = tareas,
           Usuarios = usuarios,
+          Usuario = usuario,
+
         };
 
         return View(viewModel);
@@ -165,32 +176,54 @@ namespace mvc.Controllers
       }
     }
 
-
-    [Authorize(Roles = "Administrador")]
-    [Route("Eliminar/{id}")]
-    public IActionResult Eliminar(int id)
+[Route("Eliminar/{id}")]
+public IActionResult Eliminar(int id)
+{
+    try
     {
-      try
-      {
-        _logger.LogInformation($"Intentando eliminar el tablero con ID {id}...");
+        var userId = User.FindFirstValue("UserId");
+        var userRole = User.FindFirstValue(ClaimTypes.Role);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            _logger.LogWarning("Intento de acceso no autorizado. Usuario no autenticado.");
+            return RedirectToAction("Index", "Login");
+        }
+
+        var tablero = _tablerosRepository.BuscaTableroPorID(id);
+        if (tablero == null)
+        {
+            _logger.LogWarning($"No se encontró el tablero con ID {id}.");
+            TempData["ErrorMessage"] = "El tablero no existe.";
+            return RedirectToAction("Index");
+        }
+
+        if (userRole != "Administrador" && tablero.IdUsuarioPropietario != int.Parse(userId))
+        {
+            _logger.LogWarning($"Usuario con ID {userId} no tiene permiso para eliminar el tablero con ID {id}.");
+            TempData["ErrorMessage"] = "No tienes permisos para eliminar este tablero.";
+            return RedirectToAction("Index");
+        }
+
+        _logger.LogInformation($"Usuario con ID {userId} y rol {userRole} tiene permiso para eliminar el tablero con ID {id}.");
 
         if (!_tablerosRepository.Delete(id))
         {
-          _logger.LogWarning($"No se encontró el tablero con ID {id}.");
-          TempData["ErrorMessage"] = "No se pudo eliminar el tablero porque tiene tareas pendientes.";
-          return RedirectToAction("Index");
+            _logger.LogWarning($"No se pudo eliminar el tablero con ID {id} porque tiene tareas pendientes.");
+            TempData["ErrorMessage"] = "No se pudo eliminar el tablero porque tiene tareas pendientes.";
+            return RedirectToAction("Index");
         }
 
         _logger.LogInformation($"Tablero con ID {id} eliminado correctamente.");
         return RedirectToAction("Index");
-      }
-      catch (Exception ex)
-      {
+    }
+    catch (Exception ex)
+    {
         _logger.LogError(ex, $"Error al intentar eliminar el tablero con ID {id}.");
         TempData["ErrorMessage"] = "Ocurrió un error inesperado.";
         return RedirectToAction("Index");
-      }
     }
+}
 
 
     [HttpGet]
@@ -209,10 +242,8 @@ namespace mvc.Controllers
       var usuarios = _usuariosRepository.GetUsuarios();
       var tablero_vm = new ModificarTableroViewModel(tablero)
       {
-        IdUsuarioPropietario = tablero.IdUsuarioPropietario,
         Nombre = tablero.Nombre,
         Descripcion = tablero.Descripcion,
-        Usuarios = usuarios ?? new List<Usuario>()
       };
 
       _logger.LogInformation("Tablero con ID {TableroId} cargado correctamente para su modificación.", id);

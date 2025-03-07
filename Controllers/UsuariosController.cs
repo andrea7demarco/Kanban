@@ -23,6 +23,7 @@ namespace mvc.Controllers
       _usuariosRepository = usuariosRepository;
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     public IActionResult Index()
     {
@@ -123,7 +124,7 @@ namespace mvc.Controllers
         if (!_usuariosRepository.Delete(id))
         {
           _logger.LogWarning($"No se encontró el usuario con ID {id}.");
-          TempData["ErrorMessage"] = "No se pudo eliminar el usuario porque no existe.";
+          TempData["ErrorMessage"] = "No se pudo eliminar el usuario porque tiene tareas pendientes.";
           return RedirectToAction("Index");
         }
 
@@ -140,31 +141,40 @@ namespace mvc.Controllers
 
 
 
-    [HttpGet]
-    [Route("Modificar/{id}")]
-    public IActionResult Modificar(int id)
+[HttpGet]
+[Route("Modificar/{id}")]
+public IActionResult Modificar(int id)
+{
+    try
     {
-      _logger.LogInformation("Iniciando la búsqueda del usuario con ID: {Id}", id);
+        _logger.LogInformation("Iniciando la búsqueda del usuario con ID: {Id}", id);
 
-      var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
-      if (usuario == null)
-      {
-        _logger.LogWarning("Usuario con ID {Id} no encontrado", id);
-        return NotFound("Usuario no encontrado");
-      }
+        var usuario = _usuariosRepository.BuscaUsuarioPorID(id);
+        if (usuario == null)
+        {
+            _logger.LogWarning("Usuario con ID {Id} no encontrado", id);
+            return NotFound("Usuario no encontrado");
+        }
 
-      _logger.LogInformation("Usuario con ID {Id} encontrado.", id);
+        _logger.LogInformation("Usuario con ID {Id} encontrado.", id);
 
-      var usuario_vm = new ModificarUsuarioViewModel(usuario)
-      {
-        Id = usuario.Id,
-        NombreDeUsuario = usuario.NombreDeUsuario,
-        Password = usuario.Password,
-        Rol = usuario.Rol
-      };
+        var usuario_vm = new ModificarUsuarioViewModel(usuario)
+        {
+            Id = usuario.Id,
+            NombreDeUsuario = usuario.NombreDeUsuario,
+            Password = usuario.Password,
+            Rol = usuario.Rol
+        };
 
-      return View(usuario_vm);
+        return View(usuario_vm);
     }
+    catch (Exception ex)
+    {
+        _logger.LogError(ex, "Error al intentar obtener el usuario con ID: {Id}", id);
+        return StatusCode(500, "Ocurrió un error al procesar la solicitud");
+    }
+}
+
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
@@ -172,39 +182,45 @@ namespace mvc.Controllers
       return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 
     }
-    [HttpPost]
-    public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuario_vm)
+[HttpPost]
+public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuario_vm)
+{
+    _logger.LogInformation("Iniciando la modificación del usuario con ID: {UserId}", usuario_vm.Id);
+
+    if (!ModelState.IsValid)
     {
-      _logger.LogInformation("Iniciando la modificación del usuario con ID: {UserId}", usuario_vm.Id);
-
-      if (!ModelState.IsValid)
-      {
-
         _logger.LogWarning("Los datos del usuario con ID: {UserId} no son válidos.", usuario_vm.Id);
-
         return View(usuario_vm);
-      }
+    }
 
-      try
-      {
+    try
+    {
         var usuariovm = new Usuario(usuario_vm);
         _usuariosRepository.ModificarUsuario(usuario_vm.Id, usuariovm);
 
-
         _logger.LogInformation("Usuario con ID: {UserId} modificado exitosamente.", usuario_vm.Id);
-      }
-      catch (Exception ex)
-      {
-
-        _logger.LogError(ex, "Error al modificar el usuario con ID: {UserId}", usuario_vm.Id);
-
-        return View(usuario_vm);
-      }
-
-
-      _logger.LogInformation("Redirigiendo a la acción Index después de modificar el usuario con ID: {UserId}", usuario_vm.Id);
-      return RedirectToAction("Index");
     }
+    catch (Exception ex)
+    {
+        _logger.LogError(ex, "Error al modificar el usuario con ID: {UserId}", usuario_vm.Id);
+        return View(usuario_vm);
+    }
+
+    _logger.LogInformation("Redirigiendo a la acción correspondiente después de modificar el usuario con ID: {UserId}");
+
+    // Redirigir según el rol del usuario
+    if (User.IsInRole("Operador"))
+    {
+        return RedirectToAction("Perfil", "Usuarios", new { id = usuario_vm.Id }); 
+    }
+    else if (User.IsInRole("Administrador"))
+    {
+        return RedirectToAction("Index", "Usuarios"); 
+    }
+
+    return RedirectToAction("Index", "Perfil",new { id = usuario_vm.Id } );
+}
+
 
   }
 }

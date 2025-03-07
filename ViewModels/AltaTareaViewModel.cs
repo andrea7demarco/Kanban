@@ -24,6 +24,7 @@ namespace ViewModelsTareas
         public string? Color { get; set; }
 
         [JsonConverter(typeof(JsonStringEnumConverter))]
+        [Required(ErrorMessage = "El estado es obligatorio")]
         public EstadoTarea Estado { get; set; }
 
         public List<Usuario> Usuarios { get; set; }

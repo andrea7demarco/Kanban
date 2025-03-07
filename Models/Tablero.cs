@@ -22,7 +22,6 @@ public class Tablero
     public Tablero(ModificarTableroViewModel tablero_vm)
     {
         Id = tablero_vm.Id;
-        IdUsuarioPropietario = tablero_vm.IdUsuarioPropietario;
         Nombre = tablero_vm.Nombre;
         Descripcion = tablero_vm.Descripcion;
     }

@@ -4,22 +4,17 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ViewModels
 {
-    public class AltaTableroViewModel : TableroViewModel
+    public class AltaTableroViewModel
     {
-        public AltaTableroViewModel()
-        {
-            Usuarios = new List<Usuario>(); 
-
-        }
 
         [Required]
         public int IdUsuarioPropietario { get; set; }  
 
 
-        [MaxLength(50)]
+        [Required(ErrorMessage = "La descripción es obligatoria")][MaxLength(50)]
         public string Descripcion { get; set; }
 
-        [MaxLength(50)]
+        [Required(ErrorMessage = "El nombre es obligatorio")][MaxLength(50)]
         public string Nombre { get; set; }
 
     }
