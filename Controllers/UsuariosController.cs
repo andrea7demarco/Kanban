@@ -5,6 +5,8 @@ using proyecto.Models;
 using proyecto.Controllers;
 using ViewModelsUsuarios;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 
 namespace mvc.Controllers
@@ -23,34 +25,41 @@ namespace mvc.Controllers
       _usuariosRepository = usuariosRepository;
     }
 
-    [Authorize(Roles = "Administrador")]
-    [HttpGet]
-    public IActionResult Index()
+[Authorize(Roles = "Administrador")]
+[HttpGet]
+public IActionResult Index()
+{
+    try
     {
-      try
-      {
         _logger.LogInformation("Cargando lista de usuarios.");
         var usuarios = _usuariosRepository.GetUsuarios();
 
         if (usuarios == null || !usuarios.Any())
         {
-          _logger.LogInformation("No se encontraron usuarios.");
-          TempData["Mensaje"] = "No hay usuarios disponibles.";
+            _logger.LogInformation("No se encontraron usuarios.");
+            TempData["Mensaje"] = "No hay usuarios disponibles.";
         }
         else
         {
-          _logger.LogInformation($"Se encontraron {usuarios.Count} usuarios en la base de datos.");
+            _logger.LogInformation($"Se encontraron {usuarios.Count} usuarios en la base de datos.");
         }
 
-        return View(usuarios);
-      }
-      catch (Exception ex)
-      {
+        var viewModel = new ListarUsuariosViewModel
+        {
+            Usuarios = usuarios
+        };
+
+        var userId = User.FindFirstValue("UserId");
+
+        return View(viewModel);
+    }
+    catch (Exception ex)
+    {
         _logger.LogError(ex, "Error al obtener la lista de usuarios.");
         TempData["Mensaje"] = "Hubo un error al cargar los usuarios.";
-        return View(new List<Usuario>());
-      }
+        return View(new ListarUsuariosViewModel());
     }
+}
 
  [HttpGet("Perfil/{id}")]
     public IActionResult Perfil(int id)
@@ -182,6 +191,7 @@ public IActionResult Modificar(int id)
       return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 
     }
+
 [HttpPost]
 public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuario_vm)
 {
@@ -195,6 +205,16 @@ public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuar
 
     try
     {
+        // Verificar si el nombre de usuario ya existe (excluyendo al usuario que estamos modificando)
+        Usuario nombreUsuarioExistente = _usuariosRepository.BuscaUsuarioPorID(usuario_vm.Id);
+        if (nombreUsuarioExistente is null)
+        {
+            _logger.LogWarning("El nombre de usuario {NombreDeUsuario} ya está en uso.", usuario_vm.NombreDeUsuario);
+            ModelState.AddModelError("NombreDeUsuario", "El nombre de usuario ya está en uso.");
+            return View(usuario_vm);
+        }
+
+        // Si no existe, proceder con la modificación
         var usuariovm = new Usuario(usuario_vm);
         _usuariosRepository.ModificarUsuario(usuario_vm.Id, usuariovm);
 
@@ -206,19 +226,19 @@ public IActionResult ModificarUsuario([FromForm] ModificarUsuarioViewModel usuar
         return View(usuario_vm);
     }
 
-    _logger.LogInformation("Redirigiendo a la acción correspondiente después de modificar el usuario con ID: {UserId}");
+    _logger.LogInformation("Redirigiendo a la acción correspondiente después de modificar el usuario con ID: {UserId}", usuario_vm.Id);
 
-    // Redirigir según el rol del usuario
+
     if (User.IsInRole("Operador"))
     {
-        return RedirectToAction("Perfil", "Usuarios", new { id = usuario_vm.Id }); 
+        return RedirectToAction("Perfil", "Usuarios", new { id = usuario_vm.Id });
     }
     else if (User.IsInRole("Administrador"))
     {
-        return RedirectToAction("Index", "Usuarios"); 
+        return RedirectToAction("Index", "Usuarios");
     }
 
-    return RedirectToAction("Index", "Perfil",new { id = usuario_vm.Id } );
+    return RedirectToAction("Index", "Perfil", new { id = usuario_vm.Id });
 }
 
 

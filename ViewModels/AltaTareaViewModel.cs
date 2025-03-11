@@ -29,7 +29,7 @@ namespace ViewModelsTareas
 
         public List<Usuario> Usuarios { get; set; }
 
-        public int IdUsuarioAsignado { get; set; }
+        public int? IdUsuarioAsignado { get; set; }
 
         public int IdTablero { get; set; }
  

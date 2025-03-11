@@ -9,7 +9,6 @@
     </div>
 }
 
-<!-- Importar la fuente Poppins -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
 <style>
@@ -83,11 +82,13 @@
                         <div class="mb-3">
                             <label for="Nombre" class="form-label">Nombre del tablero</label>
                             <input asp-for="Nombre" type="text" class="form-control" required>
+                            <span asp-validation-for="Nombre" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
                             <label for="Descripcion" class="form-label">Descripción</label>
                             <input asp-for="Descripcion" type="text" class="form-control" required>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
                         </div>
 
                         <button type="submit" class="btn btn-custom btn-submit w-100">Crear Tablero</button>

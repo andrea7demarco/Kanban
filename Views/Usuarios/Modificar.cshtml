@@ -1,4 +1,5 @@
 @using Models;
+@using System.Security.Claims
 @model ViewModelsUsuarios.ModificarUsuarioViewModel;
 
 @if (ViewBag.ErrorMessage != null)
@@ -96,8 +97,12 @@
                             <input asp-for="Password" type="password" class="form-control" id="Password" minlength="8" maxlength="50" required />
                             <span asp-validation-for="Password" class="text-danger"></span>
                         </div>
+                        @{
+                          var userId = User.FindFirstValue("UserId");
+                          int idUsuario = int.Parse(userId);
+                        }
 
-                        @if(User.IsInRole("Administrador"))
+                        @if(User.IsInRole("Administrador") && idUsuario != Model.Id)
                         {
                             <div class="mb-3">
                                 <label class="form-label">Rol</label>
@@ -113,8 +118,8 @@
                         }
                         else
                         {
-                            <!-- Si es un Operador, establecemos el rol como 'Operador' y lo ocultamos -->
-                            <input type="hidden" asp-for="Rol" value="Operador" />
+
+                            <input type="hidden" asp-for="Rol" value= "@User.FindFirstValue(ClaimTypes.Role)" />
                         }
 
                         <button type="submit" class="btn btn-custom btn-submit">Aplicar</button>

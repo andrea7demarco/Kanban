@@ -2,8 +2,8 @@
     ViewData["Title"] = "Usuarios";
 }
 @using Models;
-@using System.Security.Claims
-@model List<Models.Usuario>;
+@using System.Security.Claims;
+@model ViewModelsUsuarios.ListarUsuariosViewModel;
 
 <!DOCTYPE html>
 <html lang="es">
@@ -140,7 +140,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (Usuario usuario in Model)
+                    @foreach (Usuario usuario in Model.Usuarios)
                     {
                         <tr>
                             <td>@usuario.NombreDeUsuario</td>

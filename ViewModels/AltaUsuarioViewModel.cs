@@ -15,7 +15,7 @@ namespace ViewModelsUsuarios
         public string NombreDeUsuario { get; set; }
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
-        [StringLength(50, MinimumLength = 8, ErrorMessage = "La contraseña debe tener entre 8 y 50 caracteres.")]
+        [StringLength(50)]
         public string Password { get; set; }
 
         [Required(ErrorMessage = "El rol es obligatorio.")]

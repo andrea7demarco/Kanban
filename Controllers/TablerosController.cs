@@ -80,7 +80,7 @@ namespace mvc.Controllers
 
         var viewModel = new ViewModels.AltaTableroViewModel();
 
-        return View(viewModel);
+        return View("Agregar",viewModel);
       }
       catch (Exception ex)
       {
@@ -147,7 +147,7 @@ namespace mvc.Controllers
         if (!ModelState.IsValid)
         {
           _logger.LogWarning("El modelo recibido para GuardarTablero no es válido.");
-          return RedirectToAction("Index");
+          return View(tablero_vm);
         }
 
         var usuarioExiste = _usuariosRepository.BuscaUsuarioPorID(tablero_vm.IdUsuarioPropietario);

@@ -7,9 +7,9 @@ namespace proyecto.Services
 {
     public interface IAuthService
     {
-        Task<bool> Login(string usuario, string password); // Cambiado a Task para manejar operaciones asíncronas
+        Task<bool> Login(string usuario, string password); 
         Task Logout(); 
-        string GetRol(); // obtener el rol del usuario autenticado
+        string GetRol(); 
     }
 
     public class AuthService : IAuthService
