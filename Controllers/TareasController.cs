@@ -24,7 +24,7 @@ namespace mvc.Controllers
       _tareasRepository = tareasRepository;
 
     }
-
+//obs
     [Route("Eliminar/{id}")]
     public IActionResult Eliminar(int id)
     {
@@ -82,8 +82,6 @@ namespace mvc.Controllers
         return StatusCode(500, "No se pudo eliminar la tarea.");
       }
     }
-
-
 
     [HttpPost]
     [Route("GuardarTarea")]
@@ -145,25 +143,25 @@ namespace mvc.Controllers
           }
         }
     */
-[HttpPut]
-[Route("ModificarTarea")]
-public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
-{
-    if (!ModelState.IsValid)
+    [HttpPut]
+    [Route("ModificarTarea")]
+    public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
     {
+      if (!ModelState.IsValid)
+      {
         _logger.LogWarning("Intento de modificar tarea con datos inválidos: {@TareaVm}", tareaVm);
         return BadRequest(new { mensaje = "Datos inválidos." });
-    }
+      }
 
-    try
-    {
+      try
+      {
         _logger.LogInformation("Modificando tarea con ID {Id}", tareaVm.Id);
 
         var tarea = _tareasRepository.BuscarTareaPorID(tareaVm.Id);
         if (tarea == null)
         {
-            _logger.LogWarning("No se encontró la tarea con ID {Id} para modificar.", tareaVm.Id);
-            return NotFound(new { mensaje = "No se encontró la tarea." });
+          _logger.LogWarning("No se encontró la tarea con ID {Id} para modificar.", tareaVm.Id);
+          return NotFound(new { mensaje = "No se encontró la tarea." });
         }
 
         int idTablero = tarea.IdTablero;
@@ -172,41 +170,38 @@ public IActionResult ModificarTarea([FromBody] ModificarTareaViewModel tareaVm)
         var tablero = _tablerosRepository.BuscaTableroPorID(idTablero);
         if (tablero == null)
         {
-            _logger.LogWarning("No se encontró el tablero con ID {IdTablero}.", idTablero);
-            return NotFound(new { mensaje = "No se encontró el tablero." });
+          _logger.LogWarning("No se encontró el tablero con ID {IdTablero}.", idTablero);
+          return NotFound(new { mensaje = "No se encontró el tablero." });
         }
 
-        // Permisos de modificación
         if (User.IsInRole("Administrador") || tablero.IdUsuarioPropietario == userId)
         {
-            // Admin y propietario del tablero pueden modificar todo
-            tarea = new Tarea(tareaVm);
-            _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
+          tarea = new Tarea(tareaVm);
+          _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
 
-            _logger.LogInformation("Tarea con ID {Id} modificada con éxito.", tareaVm.Id);
-            return Ok(new { mensaje = "Tarea modificada con éxito." });
+          _logger.LogInformation("Tarea con ID {Id} modificada con éxito.", tareaVm.Id);
+          return Ok(new { mensaje = "Tarea modificada con éxito." });
         }
         else if (User.IsInRole("Operador") && tarea.IdUsuarioAsignado == userId)
         {
-            // Si el operador es el asignado, solo puede cambiar el estado
-            tarea.Estado = tareaVm.Estado;
-            _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
+          tarea.Estado = tareaVm.Estado;
+          _tareasRepository.ModificarTarea(tareaVm.Id, tarea);
 
-            _logger.LogInformation("Estado de la tarea con ID {Id} actualizado con éxito.", tareaVm.Id);
-            return Ok(new { mensaje = "Estado de la tarea actualizado con éxito." });
+          _logger.LogInformation("Estado de la tarea con ID {Id} actualizado con éxito.", tareaVm.Id);
+          return Ok(new { mensaje = "Estado de la tarea actualizado con éxito." });
         }
         else
         {
-            _logger.LogWarning("El usuario {UserId} no tiene permisos para modificar esta tarea.", userId);
-            return Unauthorized(new { mensaje = "No tienes permisos para modificar esta tarea." });
+          _logger.LogWarning("El usuario {UserId} no tiene permisos para modificar esta tarea.", userId);
+          return Unauthorized(new { mensaje = "No tienes permisos para modificar esta tarea." });
         }
-    }
-    catch (Exception ex)
-    {
+      }
+      catch (Exception ex)
+      {
         _logger.LogError(ex, "Error al modificar la tarea con ID {Id}", tareaVm.Id);
         return StatusCode(500, new { mensaje = $"Error interno: {ex.Message}" });
+      }
     }
-}
 
 
 

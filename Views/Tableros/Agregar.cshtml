@@ -78,7 +78,6 @@
                 </div>
                 <div class="card-body card-body-custom">
                     <form asp-controller="Tableros" asp-action="GuardarTablero" method="post">
-                        <input asp-for="IdUsuarioPropietario" type="hidden" value="@Id" />
                         <div class="mb-3">
                             <label for="Nombre" class="form-label">Nombre del tablero</label>
                             <input asp-for="Nombre" type="text" class="form-control" required>
@@ -90,7 +89,20 @@
                             <input asp-for="Descripcion" type="text" class="form-control" required>
                             <span asp-validation-for="Descripcion" class="text-danger"></span>
                         </div>
+                        @if(User.IsInRole("Administrador"))
+                        {
+                        <div class="mb-3">
+                            <label for="IdUsuarioPropietario" class="form-label">Usuario Propietario<span class="text-danger"></label>
+                        <select class="form-select" id="IdUsuarioPropietario" name="IdUsuarioPropietario" required>
+                            <option value="" disabled selected>Seleccione un usuario</option>
+                            @foreach (var usuario in Model.Usuarios)
+                            {
+                                <option value="@usuario.Id">@usuario.NombreDeUsuario</option>
+                            }
+                        </select>
 
+                        </div>
+                        }
                         <button type="submit" class="btn btn-custom btn-submit w-100">Crear Tablero</button>
                     </form>
                 </div>
